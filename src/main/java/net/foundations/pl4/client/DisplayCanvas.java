@@ -14,7 +14,6 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.*;
 import net.foundations.pl4.*;
 import net.foundations.pl4.core.DisplayElements;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
 /** Depth-tested, very shallow world-space canvas. Does not disable depth testing globally.
  * The model-space 0.01 steps are normalized by canvas scale, so a 16x16 board is not 16x deeper.

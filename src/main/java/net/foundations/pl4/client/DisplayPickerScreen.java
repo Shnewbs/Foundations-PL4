@@ -22,8 +22,8 @@ final class DisplayPickerScreen extends Screen {
         String filter=query.toLowerCase(Locale.ROOT);choices=all.stream().filter(c->(c.label+" "+c.key).toLowerCase(Locale.ROOT).contains(filter)).toList();scroll=Math.clamp(scroll,0,Math.max(0,choices.size()-Math.max(1,(h-94)/22)));}
     private void choose(String value){if(readers)parent.reader(value);else parent.key(value);}
     @Override public void tick(){parent.parent.tick();refresh();}
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){
-        super.extractBackground(g,mx,my,partial);g.fill(left,top,left+w,top+h,0xFA171717);g.fill(left,top,left+w,top+24,0xFF3C3C3C);g.text(font,title,left+10,top+8,0xFFFFFFFF,false);
+    @Override public void extractBackground(GuiGraphicsExtractor g){
+        super.extractBackground(g);int mx=g.mouseX(),my=g.mouseY();g.fill(left,top,left+w,top+h,0xFA171717);g.fill(left,top,left+w,top+24,0xFF3C3C3C);g.text(font,title,left+10,top+8,0xFFFFFFFF,false);
         int count=Math.max(1,(h-94)/22);for(int i=0;i<count&&i+scroll<choices.size();i++){var c=choices.get(i+scroll);int y=top+58+i*22;
             g.fill(left+8,y,left+w-8,y+21,mx>=left+8&&mx<left+w-8&&my>=y&&my<y+21?0xFF404F3F:0xFF282828);
             int x=left+12;if(c.row!=null&&c.row.hasItem()){g.item(c.row.item(),x,y+2);x+=22;}

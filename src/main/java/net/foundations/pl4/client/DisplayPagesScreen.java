@@ -28,8 +28,8 @@ final class DisplayPagesScreen extends Screen {
         var clear=addRenderableWidget(Button.builder(Component.literal("Clear current page"),b->{parent.pageAction("page_clear","");rebuildWidgets();}).bounds(left+10,top+h-49,(w-28)/2,20).build());clear.active=parent.editable&&!pending&&source>0;
         addRenderableWidget(Button.builder(Component.literal("Back to editor"),b->onClose()).bounds(left+18+(w-28)/2,top+h-49,(w-28)/2,20).build());
     }
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){
-        super.extractBackground(g,mx,my,partial);g.fill(left,top,left+w,top+h,0xF0182228);
+    @Override public void extractBackground(GuiGraphicsExtractor g){
+        super.extractBackground(g);g.fill(left,top,left+w,top+h,0xF0182228);
         g.text(font,title,left+10,top+9,0xFFE3F2F4,false);
         g.text(font,font.plainSubstrByWidth("Copy current page into an empty slot. Ctrl+Z in editor undoes it.",w-20),left+10,top+25,0xFF92CAD2,false);
         g.text(font,font.plainSubstrByWidth(parent.message.isBlank()?"32 elements total · Eight fixed page slots":parent.message,w-20),left+10,top+40,0xFFB8C4CC,false);

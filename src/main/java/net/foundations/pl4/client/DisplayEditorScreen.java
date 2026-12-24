@@ -48,7 +48,7 @@ public final class DisplayEditorScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Layouts"),b->templatesScreen()).bounds(8,118,104,20).build());
         addRenderableWidget(Button.builder(Component.literal("Layers [L]"),b->layersScreen()).bounds(8,70,104,20).build());
     }
-    @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float partial){} // World, not a blurred menu.
+    @Override public void extractBackground(GuiGraphicsExtractor g){} // World, not a blurred menu.
     public boolean matches(HostEntity host,Part p){
         if(minecraft==null||minecraft.level==null||!(minecraft.level.getBlockEntity(pos) instanceof HostEntity anchor))return false;
         Part hit=anchor.parts.get(clickedSlot);if(hit==null||!hit.identity.equals(clickedIdentity))return false;
@@ -230,8 +230,8 @@ public final class DisplayEditorScreen extends Screen {
         if(pending&&++waitTicks==60){pending=false;message="No acknowledgement; refresh requested. Review before retrying.";net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PLPackets.Edit(pos,clickedSlot,clickedIdentity,"refresh",""));}
     }
     private static int toolAt(DisplayPicking.Point p){return EditorChrome.toolAt(p.x(),p.y(),TOOLS.length);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
-        super.extractRenderState(g,mx,my,partial);hoveredTool=-1;hoveredCorner=EditorChrome.Corner.NONE;var hit=point(mx,my);
+    @Override public void extractRenderState(GuiGraphicsExtractor g){
+        super.extractRenderState(g);int mx=g.mouseX(),my=g.mouseY();hoveredTool=-1;hoveredCorner=EditorChrome.Corner.NONE;var hit=point(mx,my);
         if(hit.isPresent()){var p=hit.get();hoveredTool=toolAt(p);if(hoveredTool<0){var e=selectedElement();if(e!=null&&e.page()==part.displayPage)hoveredCorner=EditorChrome.cornerAt(e.bounds(),p.x(),p.y());}}
         drawHudHelp(g);
         if(!message.isBlank()){int w=Math.min(width-20,font.width(message)+12);g.fill(6,height-20,6+w,height-4,0xCC080808);g.text(font,font.plainSubstrByWidth(message,w-8),10,height-16,0xFFECECEC,false);}

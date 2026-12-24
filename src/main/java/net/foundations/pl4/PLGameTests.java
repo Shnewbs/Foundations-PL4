@@ -54,6 +54,17 @@ public final class PLGameTests {
         h.assertTrue(restored.links.equals(p.links)&&restored.transferMode==2&&restored.filter.equals(p.filter),"Links and settings must persist");h.succeed();
     }
     @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void retiredFlowingFluidIdsKeepSavedEscrow(GameTestHelper h){
+        var registry=h.getLevel().registryAccess();
+        for(var entry:java.util.Map.of("minecraft:flowing_water",Fluids.WATER,"minecraft:flowing_lava",Fluids.LAVA).entrySet()){
+            Part p=new Part(Kind.TRANSFER_NODE,Direction.WEST,OWNER);p.pendingFluid=new FluidStack(entry.getValue(),725);
+            var saved=p.save(registry,false);saved.getCompound("pendingFluid").orElseThrow().putString("id",entry.getKey());
+            Part restored=Part.load(saved,registry);
+            h.assertTrue(restored.pendingFluid.getFluid()==entry.getValue()&&restored.pendingFluid.getAmount()==725,"Escrow saved as "+entry.getKey()+" must load as its merged 26.4 fluid");
+        }
+        h.succeed();
+    }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
     public static void transferItemsConservesSeventeenDiamonds(GameTestHelper h){
         ChestBlockEntity from=chest(h,new BlockPos(1,1,1)),to=chest(h,new BlockPos(5,1,1));from.setItem(0,new ItemStack(Items.DIAMOND,17));
         HostEntity a=host(h,new BlockPos(2,1,1),Kind.TRANSFER_NODE,Direction.WEST),b=host(h,new BlockPos(4,1,1),Kind.TRANSFER_NODE,Direction.EAST);

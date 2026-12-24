@@ -1,28 +1,32 @@
-"""Exact 26.3 beta RC release preflight, packaging and independent policy audit."""
+"""Exact 26.4.1 alpha-port and beta-RC release preflight, packaging and policy audit."""
 import hashlib, json, os, re, subprocess, sys, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def eligible(status,event,ref,sha,head):
     version=status.get("version")
-    if status.get("minecraft")!="26.3" or not isinstance(version,str):
+    if status.get("minecraft")!="26.4.1" or not isinstance(version,str):
         raise ValueError("Wrong target or version")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{1,99}",version):
         raise ValueError("Invalid version")
     if re.search(r"(?:^|[._-])(dev|nightly|snapshot)(?:$|[._-])",version,re.I):
         raise ValueError("Development source")
-    if not re.search(r"(?:^|[._-])rc(?:[._-]?\d+)?(?:$|[._-])",version,re.I):
-        raise ValueError("Only RC beta is publishable")
-    if status.get("release_channel")!="beta" or status.get("rc_publication_cleared") is not True:
+    if re.fullmatch(r"\d+\.\d+a-port\.\d+",version):
+        # Same maturity rule as every earlier first port: alpha after native gates. Never an RC.
+        if status.get("release_channel")!="alpha":
+            raise ValueError("Port previews must be marked alpha")
+    elif not re.search(r"(?:^|[._-])rc(?:[._-]?\d+)?(?:$|[._-])",version,re.I):
+        raise ValueError("Only alpha ports and RC betas are publishable")
+    elif status.get("release_channel")!="beta" or status.get("rc_publication_cleared") is not True:
         raise ValueError("Exact-source RC clearance absent")
-    if event!="push" or ref!="refs/tags/mc26.3-v"+version:
+    if event!="push" or ref!="refs/tags/mc26.4.1-v"+version:
         raise ValueError("Wrong exact target/version tag or event")
     if not isinstance(sha,str) or not re.fullmatch(r"[0-9a-f]{40}",sha) or head!=sha:
         raise ValueError("Immutable tag source SHA mismatch")
     return version
 def paths(v):
     d=ROOT/"build/libs"
-    return [d/f"FoundationsPL4-26.3-{v}.jar",d/f"FoundationsPL4-26.3-{v}-sources.jar",
-            d/f"FoundationsPL4-26.3-{v}-source.zip"]
+    return [d/f"FoundationsPL4-26.4.1-{v}.jar",d/f"FoundationsPL4-26.4.1-{v}-sources.jar",
+            d/f"FoundationsPL4-26.4.1-{v}-source.zip"]
 def verify(v):
     expected={}
     for p in paths(v):
@@ -45,26 +49,25 @@ def audit():
     w=ROOT/".github/workflows"
     r=(w/"release.yml").read_text()
     p=(w/"port-26.yml").read_text()
-    if "mc26.3-v*" not in r or "release_263_policy.py preflight" not in r or "--verify-tag" not in r:
+    if "mc26.4.1-v*" not in r or "release_2641_policy.py preflight" not in r or "--verify-tag" not in r:
         raise ValueError("Missing exact-source tag and immutable release policy")
     if "gh release upload" in r or "--clobber" in r or "upload_curseforge.py" in r:
         raise ValueError("Mutable or branch-local CurseForge publication")
     if "  publish:" in p or "contents: write" in p:
         raise ValueError("Native matrix must not publish")
-    for n in ("curseforge-26.yml","publish-port-26.yml","curseforge.yml"):
-        declarations=(w/n).read_text().split("      - name: Confirm safe" if n=="curseforge.yml" else "      - name: Audit",1)[0]
-        if "contents: read" not in declarations or any(x in declarations for x in
-            ("contents: write","workflow_dispatch:","workflow_run:","secrets.")):
-            raise ValueError("Unsafe historical publisher "+n)
+    for f in w.glob("*.yml"):
+        text=f.read_text()
+        if "secrets." in text or (f.name!="release.yml" and "contents: write" in text):
+            raise ValueError("Unexpected branch-local publisher "+f.name)
 def main():
     command=sys.argv[1]
     if command=="audit":
-        audit();print("PASS retired 26.3 publishers and immutable exact target");return
+        audit();print("PASS single 26.4.1 publisher and immutable exact target");return
     status=json.loads((ROOT/"BUILD_STATUS.json").read_text())
     head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     v=eligible(status,os.getenv("GITHUB_EVENT_NAME"),os.getenv("GITHUB_REF"),os.getenv("GITHUB_SHA"),head)
     if command=="preflight":
-        print("PASS exact 26.3 RC source/tag",head);return
+        print("PASS exact 26.4.1 source/tag",head);return
     if command=="package":
         source=paths(v)[2];source.parent.mkdir(parents=True,exist_ok=True)
         subprocess.run(["git","archive","--format=zip","--output="+str(source),"HEAD"],cwd=ROOT,check=True)

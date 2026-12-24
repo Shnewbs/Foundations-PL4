@@ -1,14 +1,14 @@
-name: Guarded exact-target 26.3 RC release
+name: Guarded exact-target 26.4.1 release
 on:
   push:
-    branches: ['mc/26.3']
-    paths: ['.github/workflows/release.yml', '.github/workflows/port-26.yml', '.github/workflows/curseforge-26.yml', '.github/workflows/publish-port-26.yml', 'tools/release_263_policy.py', 'tools/test_release_263_policy.py']
-    tags: ['mc26.3-v*']
+    branches: ['mc/26.4.1']
+    paths: ['.github/workflows/release.yml', '.github/workflows/port-26.yml', 'tools/release_2641_policy.py', 'tools/test_release_2641_policy.py']
+    tags: ['mc26.4.1-v*']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: pl4-26-3-immutable-release
+  group: pl4-26-4-1-immutable-release
   cancel-in-progress: false
 jobs:
   policy-audit:
@@ -16,13 +16,13 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Audit all 26.3 publishing paths and exact tag policy
+      - name: Audit all 26.4.1 publishing paths and exact tag policy
         run: |
-          python3 tools/test_release_263_policy.py
-          python3 tools/release_263_policy.py audit
+          python3 tools/test_release_2641_policy.py
+          python3 tools/release_2641_policy.py audit
   release:
     needs: policy-audit
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mc26.3-v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mc26.4.1-v')
     runs-on: windows-latest
     timeout-minutes: 60
     permissions:
@@ -36,29 +36,29 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: gradle
-      - name: Require explicitly cleared exact-source RC tag
+      - name: Require an eligible exact-source tag
         shell: pwsh
-        run: python tools/release_263_policy.py preflight
+        run: python tools/release_2641_policy.py preflight
       - name: Run offline regressions
         shell: pwsh
         run: python tools/run_offline_checks.py
-      - name: Run actual 26.3 native GameTests and count verification
+      - name: Run actual 26.4.1 native GameTests and count verification
         shell: pwsh
         run: |
-          .\gradlew.bat --no-daemon --console=plain clean build runGameTestServer 2>&1 | Tee-Object -FilePath native-26.3.log
+          .\gradlew.bat --no-daemon --console=plain clean build runGameTestServer 2>&1 | Tee-Object -FilePath native-26.4.1.log
           if ($LASTEXITCODE -ne 0) { throw "Native build/GameTests failed" }
-          python tools/verify_native_port_run.py native-26.3.log
+          python tools/verify_native_port_run.py native-26.4.1.log
           if ($LASTEXITCODE -ne 0) { throw "Native count/evidence mismatch" }
-      - name: Bind exact 26.3 JAR, sources and source archive checksums
+      - name: Bind exact 26.4.1 JAR, sources and source archive checksums
         shell: pwsh
-        run: python tools/release_263_policy.py package
+        run: python tools/release_2641_policy.py package
       - name: Require immutable tag and prove new release does not exist
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Get-Content BUILD_STATUS.json | ConvertFrom-Json).version
-          $tag = "mc26.3-v$v"
+          $tag = "mc26.4.1-v$v"
           $remote = git ls-remote --tags origin "refs/tags/$tag"
           if ($LASTEXITCODE -ne 0 -or -not $remote) { throw "Remote tag missing or unreachable" }
           git fetch origin "refs/tags/$($tag):refs/tags/$($tag)"
@@ -68,21 +68,21 @@ jobs:
           $response = (gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" 2>&1 | Out-String)
           if ($LASTEXITCODE -eq 0) { throw "Existing release; never overwrite" }
           if ($response -notmatch 'HTTP 404') { throw "Release absence not proven" }
-      - name: Publish only NEW exact-source RC beta GitHub release
+      - name: Publish only NEW exact-source GitHub prerelease
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python tools/release_263_policy.py verify
+          python tools/release_2641_policy.py verify
           if ($LASTEXITCODE -ne 0) { throw "Exact artifact verification failed" }
           $v = (Get-Content BUILD_STATUS.json | ConvertFrom-Json).version
-          $tag = "mc26.3-v$v"
-          $assets = @("build/libs/FoundationsPL4-26.3-$v.jar", "build/libs/FoundationsPL4-26.3-$v-sources.jar", "build/libs/FoundationsPL4-26.3-$v-source.zip", "build/libs/SHA256SUMS.txt")
+          $tag = "mc26.4.1-v$v"
+          $assets = @("build/libs/FoundationsPL4-26.4.1-$v.jar", "build/libs/FoundationsPL4-26.4.1-$v-sources.jar", "build/libs/FoundationsPL4-26.4.1-$v-source.zip", "build/libs/SHA256SUMS.txt")
           $notes = "docs/releases/$v.md"
           if (Test-Path $notes) {
-            gh release create $tag @assets --verify-tag --title "Foundations PL4 26.3 $v" --prerelease --latest=false --notes-file $notes
+            gh release create $tag @assets --verify-tag --title "Foundations PL4 26.4.1 $v" --prerelease --latest=false --notes-file $notes
           } else {
-            gh release create $tag @assets --verify-tag --title "Foundations PL4 26.3 $v" --prerelease --latest=false --generate-notes
+            gh release create $tag @assets --verify-tag --title "Foundations PL4 26.4.1 $v" --prerelease --latest=false --generate-notes
           }
           if ($LASTEXITCODE -ne 0) { throw "Uncertain release result: inspect existing receipts before retry" }
           # Only main curseforge.yml reconciles eligible tag uploads.

@@ -1,20 +1,20 @@
-name: Validate native Minecraft 26.3 (no publication)
+name: Validate native Minecraft 26.4.1 (no publication)
 on:
   push:
-    paths-ignore: ['.github/workflows/**', 'tools/release_263_policy.py', 'tools/test_release_263_policy.py']
-    branches: ['mc/26.3']
+    paths-ignore: ['.github/workflows/**', 'tools/release_2641_policy.py', 'tools/test_release_2641_policy.py']
+    branches: ['mc/26.4.1']
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
   port:
-    if: github.ref == 'refs/heads/mc/26.3'
+    if: github.ref == 'refs/heads/mc/26.4.1'
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        neoforge: ['26.3.0.23-beta', '26.3.0.39-beta']
+        neoforge: ['26.4.1.5-beta']
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

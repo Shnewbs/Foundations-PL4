@@ -113,8 +113,8 @@ public final class GuideScreen extends Screen {
         lines=List.copyOf(result);bodyHeight=y;bodyScroll=GuideLayout.clampScroll(bodyScroll,bodyHeight,layout.detail().height());
     }
     /** Native blur first; then book, art, text; inherited Screen.render draws the widgets last. */
-    @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float partial){
-        super.extractBackground(g,x,y,partial);
+    @Override public void extractBackground(GuiGraphicsExtractor g){
+        super.extractBackground(g);int x=g.mouseX(),y=g.mouseY();
         var b=layout.book();drawBook(g,b);
         int leftWidth=layout.compact()?b.width()-62:b.width()/2-44;
         String name=font.plainSubstrByWidth("FOUNDATIONS PL4 FIELD GUIDE",leftWidth);

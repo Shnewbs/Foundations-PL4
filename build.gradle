@@ -2,13 +2,13 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.147'
 }
-version = '0.2.0-rc.1-dev'
+version = '0.2a-port.1'
 group = 'net.foundations.pl4'
-base { archivesName = 'FoundationsPL4-26.3' }
+base { archivesName = 'FoundationsPL4-26.4.1' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
 neoForge {
     enable {
-        version = providers.gradleProperty('neoForgeVersion').getOrElse('26.3.0.23-beta')
+        version = providers.gradleProperty('neoForgeVersion').getOrElse('26.4.1.5-beta')
         disableRecompilation = true
     }
     runs {
@@ -99,8 +99,8 @@ tasks.register('verifyBuildStatus') {
         def status = new groovy.json.JsonSlurper().parse(file('BUILD_STATUS.json'))
         def fixtures = fileTree('src/main/java/net/foundations/pl4') { include '*GameTests.java' }.files
         def count = fixtures.sum { file -> file.getText('UTF-8').findAll(/@PortGameTest\(/).size() } ?: 0
-        if (status.minecraft != '26.3' || status.version != project.version || status.expected_native_tests != count)
-            throw new GradleException("BUILD_STATUS.json does not match 26.3 ${project.version} and ${count} native fixtures")
+        if (status.minecraft != '26.4.1' || status.version != project.version || status.expected_native_tests != count)
+            throw new GradleException("BUILD_STATUS.json does not match 26.4.1 ${project.version} and ${count} native fixtures")
         logger.lifecycle("PASS: BUILD_STATUS.json matches ${count} native fixtures")
     }
 }

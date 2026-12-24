@@ -49,23 +49,23 @@ class ScreenLayerGuardTests(unittest.TestCase):
         self.verify(True)
 
     def test_part_content_before_background_rejected(self):
-        self.change('PartScreen.java', 'super.extractBackground(g,mx,my,partial);',
-                    'g.fill(0,0,1,1,0);super.extractBackground(g,mx,my,partial);')
+        self.change('PartScreen.java', 'super.extractBackground(g);',
+                    'g.fill(0,0,1,1,0);super.extractBackground(g);')
         self.verify(False, 'must begin with super.extractBackground')
 
     def test_guide_content_before_background_rejected(self):
-        self.change('GuideScreen.java', 'super.extractBackground(g,x,y,partial);',
-                    'g.fill(0,0,1,1,0);super.extractBackground(g,x,y,partial);')
+        self.change('GuideScreen.java', 'super.extractBackground(g);',
+                    'g.fill(0,0,1,1,0);super.extractBackground(g);')
         self.verify(False, 'must begin with super.extractBackground')
 
     def test_repeated_blur_rejected(self):
-        self.change('PartScreen.java', 'super.extractBackground(g,mx,my,partial);',
-                    'super.extractBackground(g,mx,my,partial);super.extractBackground(g,mx,my,partial);')
+        self.change('PartScreen.java', 'super.extractBackground(g);',
+                    'super.extractBackground(g);super.extractBackground(g);')
         self.verify(False, 'exactly once')
 
     def test_recursive_widget_pass_rejected(self):
         self.change('PartScreen.java', 'hoveredRowTooltip=null;',
-                    'hoveredRowTooltip=null;super.extractRenderState(g,mx,my,partial);')
+                    'hoveredRowTooltip=null;super.extractRenderState(g);')
         self.verify(False, 'Late or repeated')
 
     def test_tooltip_in_background_rejected(self):
@@ -79,18 +79,18 @@ class ScreenLayerGuardTests(unittest.TestCase):
 
     def test_guide_render_override_rejected(self):
         self.change('GuideScreen.java', '    @Override public boolean mouseScrolled',
-                    '    public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float p){super.extractRenderState(g,x,y,p);}\n'
+                    '    public void extractRenderState(GuiGraphicsExtractor g){super.extractRenderState(g);}\n'
                     '    @Override public boolean mouseScrolled')
         self.verify(False, 'must inherit Screen.render')
 
     def test_missing_row_tooltip_rejected(self):
         self.change('PartScreen.java',
-                    'if(hoveredRowTooltip!=null)g.setTooltipForNextFrame(font,hoveredRowTooltip,mx,my);', '')
+                    'if(hoveredRowTooltip!=null)g.setTooltipForNextFrame(font,hoveredRowTooltip,g.mouseX(),g.mouseY());', '')
         self.verify(False, 'Missing post-widget row tooltip')
 
     def test_content_before_widgets_in_render_rejected(self):
-        self.change('PartScreen.java', 'super.extractRenderState(g,mx,my,partial);',
-                    'g.fill(0,0,1,1,0);super.extractRenderState(g,mx,my,partial);')
+        self.change('PartScreen.java', 'super.extractRenderState(g);',
+                    'g.fill(0,0,1,1,0);super.extractRenderState(g);')
         self.verify(False, 'must begin with super.extractRenderState(')
 
     def test_missing_background_hook_rejected(self):

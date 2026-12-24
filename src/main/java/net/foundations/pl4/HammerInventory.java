@@ -1,6 +1,6 @@
 package net.foundations.pl4;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.*;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.*;
@@ -28,7 +28,7 @@ public class HammerInventory extends ItemStacksResourceHandler {
             return resource.toStack(extracted);
         }
     }
-    public CompoundTag serializeNBT(HolderLookup.Provider registry){
+    public CompoundTag serializeNBT(HolderGetter.Provider registry){
         var tag=new CompoundTag();var items=new ListTag();
         for(int slot=0;slot<size();slot++){
             var stack=getStackInSlot(slot);if(stack.isEmpty())continue;
@@ -36,7 +36,7 @@ public class HammerInventory extends ItemStacksResourceHandler {
         }
         tag.put("Items",items);tag.putInt("Size",size());return tag;
     }
-    public void deserializeNBT(HolderLookup.Provider registry,CompoundTag tag){
+    public void deserializeNBT(HolderGetter.Provider registry,CompoundTag tag){
         for(int slot=0;slot<size();slot++)setStackInSlot(slot,ItemStack.EMPTY);
         var items=tag.getList("Items").orElseGet(ListTag::new);
         for(int i=0;i<items.size();i++){

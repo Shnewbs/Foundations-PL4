@@ -23,7 +23,7 @@ assert 'model.stillMaterial()' in canvas and 'model.fluidTintSource().colorAsSta
 assert 'DisplayElements.worldDepth(layer)' in canvas and 'Math.clamp(order,0,31)' in canvas
 assert 'Level.MAX_BRIGHTNESS' not in canvas and 'LightCoordsUtil.FULL_BRIGHT' in canvas, 'Display draw calls require packed full-bright light coordinates'
 assert 'disableDepthTest' not in canvas and 'renderGuiItemDecorations' not in canvas and 'renderFakeItem' not in canvas
-assert 'extractBackground(GuiGraphicsExtractor g,int x,int y,float partial){}' in editor
+assert 'extractBackground(GuiGraphicsExtractor g){}' in editor
 assert 'DisplayPicking.inverse' in editor and 'getViewRotationProjectionMatrix' in editor and '.mul(localPose)' in editor
 assert 'if(p.layoutRevision>=part.layoutRevision)' in editor and 'live.layoutRevision>=part.layoutRevision' in editor
 assert 'mouseReleased' in editor and 'commit("update",result,"",revision)' in editor
@@ -39,7 +39,7 @@ assert 'R9GameTests.class'  in source('PortTestInstance.java')
 tests=source('R9GameTests.java').count('@PortGameTest(');assert tests==35,tests
 for path in A.rglob('*.json'):json.loads(path.read_text())
 white=(A/'textures/gui/display_white.png').read_bytes();assert white[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',white[16:24])==(1,1)
-b=json.loads((A/'guide/en_us.json').read_text());assert 'Foundations PL4' in b['edition'] and '26.3' in b['edition']
+b=json.loads((A/'guide/en_us.json').read_text());assert 'Foundations PL4' in b['edition'] and '26.4.1' in b['edition']
 text='\n'.join(s['body'] for c in b['chapters'] for s in c['sections'])
 for term in ['Block model','Inventory grid','Fluid tank','AUTO_LIST','CUSTOM','eight pages','Bookmarks','Quantity']:assert term in text,term
 assert 'full original drag/resize/icon/page editor is not implemented' not in text

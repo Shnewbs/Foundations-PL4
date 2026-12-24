@@ -104,15 +104,15 @@ public final class HostEntity extends BlockEntity {
     public int output(Direction side){
         return parts.values().stream().filter(p->p.kind==Kind.SIGNALLER||p.kind==Kind.REDSTONE_RECEIVER||p.kind==Kind.CLOCK).mapToInt(p->p.signal).max().orElse(0);
     }
-    protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registry){write(tag,registry,false);}
+    protected void saveAdditional(CompoundTag tag,HolderGetter.Provider registry){write(tag,registry,false);}
     @Override protected void saveAdditional(ValueOutput output){super.saveAdditional(output);var tag=new CompoundTag();write(tag,persistenceLookup(),false);output.store(tag);}
     private HolderLookup.Provider persistenceLookup(){return level!=null?level.registryAccess():HolderLookup.Provider.create(java.util.stream.Stream.of(net.minecraft.core.registries.BuiltInRegistries.ITEM,net.minecraft.core.registries.BuiltInRegistries.FLUID));}
     @Override protected void loadAdditional(ValueInput input){super.loadAdditional(input);loadAdditional(input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new),input.lookup());}
-    private void write(CompoundTag t,HolderLookup.Provider r,boolean sync){
+    private void write(CompoundTag t,HolderGetter.Provider r,boolean sync){
         ListTag list=new ListTag();parts.values().forEach(p->list.add(p.save(r,sync)));t.put("parts",list);t.putInt("schema",2);
         if(sync){t.putIntArray("cableConnections",cableConnections);t.putInt("externalLeads",externalLeads);}
     }
-    protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){
+    protected void loadAdditional(CompoundTag t,HolderGetter.Provider r){
         cachedOutline=null;lastCableSync=null;java.util.Arrays.fill(cableConnections,0);
         int[] arms=t.getIntArray("cableConnections").orElse(new int[0]);if(arms.length==6)for(int a=0;a<6;a++)cableConnections[a]=Math.clamp(arms[a],0,3);
         externalLeads=t.getInt("externalLeads").orElse(0)&8191;parts.clear();ListTag list=t.getList("parts").orElseGet(ListTag::new);
@@ -122,7 +122,7 @@ public final class HostEntity extends BlockEntity {
         }
         if(level!=null){if(!level.isClientSide())NetworkEngine.invalidate(level);else CableGeometry.refresh(this);}
     }
-    public void loadWithComponents(CompoundTag tag,HolderLookup.Provider registry){loadWithComponents(TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,registry,tag));}
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider r){CompoundTag t=new CompoundTag();write(t,r,true);return t;}
+    public void loadWithComponents(CompoundTag tag,HolderGetter.Provider registry){loadWithComponents(TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,registry,tag));}
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider r){CompoundTag t=new CompoundTag();write(t,r,true);return t;}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
 }

@@ -39,8 +39,8 @@ final class DisplayTemplatesScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Back"),b->onClose()).bounds(left+18+(w-28)/2,top+h-28,(w-28)/2,20).build());
     }
     private void button(String text,int column,int y,int cw,Action action){addRenderableWidget(Button.builder(Component.literal(text),b->{action(action);rebuildWidgets();}).bounds(left+10+column*(cw+4),top+y,cw,20).build());}
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){
-        super.extractBackground(g,mx,my,partial);g.fill(left,top,left+w,top+h,0xFA182229);g.text(font,title,left+10,top+10,0xFFE3F2F4,false);
+    @Override public void extractBackground(GuiGraphicsExtractor g){
+        super.extractBackground(g);g.fill(left,top,left+w,top+h,0xFA182229);g.text(font,title,left+10,top+10,0xFFE3F2F4,false);
         int px=left+10,py=top+152,pw=w-20,ph=Math.max(10,h-208);g.fill(px,py,px+pw,py+ph,0xFF0B1014);
         if(preview!=null){double scale=Math.min((double)pw/previewWidth,(double)ph/previewHeight);for(var e:previewElements)if(e.page()==page){var r=e.bounds();int x=px+(int)(r.x()*scale),y=py+(int)(r.y()*scale),ew=Math.max(1,(int)(r.width()*scale)),eh=Math.max(1,(int)(r.height()*scale));g.fill(x,y,x+ew,y+eh,0xA0000000|e.color());}
             g.text(font,previewWidth+" x "+previewHeight+" / "+preview.elements().size()+" elements",px,py+ph+3,0xFFB8CDD0,false);

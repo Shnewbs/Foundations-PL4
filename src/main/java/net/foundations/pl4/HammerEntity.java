@@ -106,23 +106,23 @@ public final class HammerEntity extends BlockEntity implements MenuProvider {
             l.sendBlockUpdated(p,state,state,2);
         }
     }
-    private void write(CompoundTag tag,HolderLookup.Provider r){
+    private void write(CompoundTag tag,HolderGetter.Provider r){
         tag.put("inventory",inventory.serializeNBT(r));tag.putInt("progress",progress);tag.putInt("cooldown",cooldown);tag.putString("activeRecipe",activeRecipe);
         tag.putInt("processingTicks",processingTicks);tag.putInt("cooldownTotal",cooldownTotal);tag.putInt("status",status);
         tag.putBoolean("structureReady",structureReady);tag.putBoolean("working",working);tag.putLong("animationTime",animationTime);
     }
-    protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registry){write(tag,registry);}
+    protected void saveAdditional(CompoundTag tag,HolderGetter.Provider registry){write(tag,registry);}
     @Override protected void saveAdditional(ValueOutput output){super.saveAdditional(output);var tag=new CompoundTag();write(tag,persistenceLookup());output.store(tag);}
     private HolderLookup.Provider persistenceLookup(){return level!=null?level.registryAccess():HolderLookup.Provider.create(java.util.stream.Stream.of(net.minecraft.core.registries.BuiltInRegistries.ITEM,net.minecraft.core.registries.BuiltInRegistries.FLUID));}
     @Override protected void loadAdditional(ValueInput input){super.loadAdditional(input);loadAdditional(input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new),input.lookup());}
-    protected void loadAdditional(CompoundTag tag,HolderLookup.Provider r){
+    protected void loadAdditional(CompoundTag tag,HolderGetter.Provider r){
         inventory.deserializeNBT(r,tag.getCompound("inventory").orElseGet(CompoundTag::new));
         progress=Math.clamp(tag.getInt("progress").orElse(0),0,72000);cooldown=Math.clamp(tag.getInt("cooldown").orElse(0),0,72000);activeRecipe=tag.getString("activeRecipe").orElse("");
         processingTicks=tag.contains("processingTicks")?Math.clamp(tag.getInt("processingTicks").orElse(0),1,72000):100;
         cooldownTotal=tag.contains("cooldownTotal")?Math.clamp(tag.getInt("cooldownTotal").orElse(0),0,72000):Math.max(200,cooldown);
         status=Math.clamp(tag.getInt("status").orElse(0),0,5);structureReady=tag.getBoolean("structureReady").orElse(false);working=tag.getBoolean("working").orElse(false);animationTime=tag.getLong("animationTime").orElse(0L);visualDirty=true;
     }
-    public void loadWithComponents(CompoundTag tag,HolderLookup.Provider registry){loadWithComponents(TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,registry,tag));}
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider r){CompoundTag tag=new CompoundTag();write(tag,r);return tag;}
+    public void loadWithComponents(CompoundTag tag,HolderGetter.Provider registry){loadWithComponents(TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,registry,tag));}
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider r){CompoundTag tag=new CompoundTag();write(tag,r);return tag;}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
 }

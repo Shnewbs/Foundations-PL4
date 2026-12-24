@@ -16,10 +16,10 @@ public final class HammerMenu extends AbstractContainerMenu {
         super(FoundationsPL4.HAMMER_MENU.get(),id);this.hammer=hammer;this.data=data;
         checkContainerDataCount(data,5);
         HammerInventory inventory=hammer==null?new HammerInventory():hammer.inventory;
-        addSlot(new ResourceHandlerSlot(inventory,inventory::set,0,53,24));
-        addSlot(new ResourceHandlerSlot(inventory,inventory::set,1,107,24){@Override public boolean mayPlace(ItemStack stack){return false;}});
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(playerInventory,col+row*9+9,8+col*18,62+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(playerInventory,col,8+col*18,120));
+        addSlot(new ResourceHandlerSlot(inventory,inventory::set,0,53,24,Slot.Section.INPUT));
+        addSlot(new ResourceHandlerSlot(inventory,inventory::set,1,107,24,Slot.Section.RESULT){@Override public boolean mayPlace(ItemStack stack){return false;}});
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(playerInventory,col+row*9+9,8+col*18,62+row*18,Slot.Section.INVENTORY));
+        for(int col=0;col<9;col++)addSlot(new Slot(playerInventory,col,8+col*18,120,Slot.Section.HOTBAR));
         addDataSlots(data);
     }
     public int progress(){return data.get(0);} public int duration(){return Math.max(1,data.get(1));}

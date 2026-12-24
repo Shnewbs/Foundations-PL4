@@ -69,7 +69,8 @@ public final class VerifyScreenLayers {
             if (Collections.frequency(renderCalls, "super.extractRenderState") != 1) fail(file, "Screen.render must be called exactly once.");
             if (renderCalls.stream().noneMatch(c -> c.endsWith(".setTooltipForNextFrame"))) fail(file, "Missing post-widget row tooltip.");
             for (String call : renderCalls) {
-                if (!call.equals("super.extractRenderState") && !call.endsWith(".setTooltipForNextFrame"))
+                if (!call.equals("super.extractRenderState") && !call.endsWith(".setTooltipForNextFrame")
+                        && !call.equals("g.mouseX") && !call.equals("g.mouseY"))
                     fail(file, "Only row tooltips belong after widgets; found: " + call);
             }
             // Reset before drawing so moving off a row/changing tab cannot retain a stale tooltip.
@@ -86,13 +87,13 @@ public final class VerifyScreenLayers {
     }
 
     private static void requireFirstCall(Path file, MethodTree method, String expected) {
-        if (method.getBody() == null || method.getParameters().size() != 4 || method.getBody().getStatements().isEmpty())
-            fail(file, "Expected four-parameter rendering method: " + method.getName());
+        if (method.getBody() == null || method.getParameters().size() != 1 || method.getBody().getStatements().isEmpty())
+            fail(file, "Expected single-parameter rendering method: " + method.getName());
         StatementTree statement = method.getBody().getStatements().getFirst();
         if (!(statement instanceof ExpressionStatementTree expression)
                 || !(expression.getExpression() instanceof MethodInvocationTree call)
-                || !call.getMethodSelect().toString().equals(expected) || call.getArguments().size() != 4)
-            fail(file, method.getName() + " must begin with " + expected + "(graphics, mouseX, mouseY, partialTick).");
+                || !call.getMethodSelect().toString().equals(expected) || call.getArguments().size() != 1)
+            fail(file, method.getName() + " must begin with " + expected + "(graphics).");
     }
 
     private static List<String> calls(MethodTree method) {

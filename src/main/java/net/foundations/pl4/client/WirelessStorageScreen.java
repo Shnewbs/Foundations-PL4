@@ -38,8 +38,8 @@ public final class WirelessStorageScreen extends Screen {
     private Button button(String label,int x,int y,int width,Runnable action){Button b=Button.builder(Component.literal(label),unused->action.run()).bounds(x,y,width,20).build();b.active=!closed;addRenderableWidget(b);return b;}
     private void send(String action,int index,int amount){if(closed||busy)return;busy=true;ClientPacketDistributor.sendToServer(new PLPackets.StorageRequest(token,action,index,amount,search.getValue(),sort));}
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){
-        super.extractBackground(g,mx,my,partial);g.fill(left,top,left+w,top+panelHeight,0xF21B2533);g.fill(left,top,left+w,top+25,0xFF293D56);
+    @Override public void extractBackground(GuiGraphicsExtractor g){
+        super.extractBackground(g);g.fill(left,top,left+w,top+panelHeight,0xF21B2533);g.fill(left,top,left+w,top+25,0xFF293D56);
         g.text(font,title,left+10,top+8,0xFFE4F3FF,false);
         g.text(font,"Page "+(page+1)+" / "+Math.max(1,(slots+WirelessStorage.PAGE_SIZE-1)/WirelessStorage.PAGE_SIZE)+" · "+slots+" variants · "+endpoints+" inventories",left+10,top+29,0xFF8CAEC5,false);
         for(int i=0;i<rows.size();i++){Row row=rows.get(i);int y=top+79+i*rowPitch;g.text(font,font.plainSubstrByWidth((row.slot()+1)+". "+row.name()+" × "+row.count(),w-108),left+10,y,0xFFDBEFFF,false);}

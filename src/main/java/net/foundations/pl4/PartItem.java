@@ -93,7 +93,7 @@ public final class PartItem extends Item {
     }
     /** Normal block-break drop. Unconfigured parts carry no CustomData and therefore stack normally.
      * Transfer escrow is never discarded: an escrow-only payload is retained when needed. */
-    public static ItemStack stack(Part part,HolderLookup.Provider registry) {
+    public static ItemStack stack(Part part,HolderGetter.Provider registry) {
         ItemStack stack=new ItemStack(FoundationsPL4.PART_ITEMS.get(part.kind).get());
         if(PartItemDataRules.needsEscrowPayload(ResourceTransferSafety.blocked(part)||ItemTransferSafety.blocked(part)||!part.pendingItem.isEmpty(),!part.pendingFluid.isEmpty(),part.energyCredits()>0?1:0)){
             Part escrow=new Part(part.kind,Direction.DOWN,null);escrow.resourceTransferFault=part.resourceTransferFault;escrow.opaqueFluidEscrow=part.opaqueFluidEscrow==null?null:part.opaqueFluidEscrow.copy();escrow.itemTransferFault=part.itemTransferFault;escrow.itemEscrowCount=part.itemEscrowCount;escrow.opaqueItemEscrow=part.opaqueItemEscrow==null?null:part.opaqueItemEscrow.copy();escrow.pendingItem=part.pendingItem.copy();escrow.pendingFluid=part.pendingFluid.copy();escrow.pendingEnergy=Math.max(0,part.pendingEnergy);
@@ -107,7 +107,7 @@ public final class PartItem extends Item {
         return stack;
     }
     /** Operator removal deliberately preserves meaningful configuration, but never runtime identity/owner/ticks/signal/revision. */
-    public static ItemStack savedStack(Part part,HolderLookup.Provider registry) {
+    public static ItemStack savedStack(Part part,HolderGetter.Provider registry) {
         ItemStack stack=new ItemStack(FoundationsPL4.PART_ITEMS.get(part.kind).get());putSaved(stack,canonical(part.save(registry,false)));return stack;
     }
     private static void putSaved(ItemStack stack,CompoundTag tag){CustomData.update(DataComponents.CUSTOM_DATA,stack,t->t.put("pl_part",tag));}

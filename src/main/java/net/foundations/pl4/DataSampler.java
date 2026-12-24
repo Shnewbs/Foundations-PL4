@@ -44,7 +44,7 @@ public final class DataSampler {
     public static boolean matches(FluidStack stack,Part part){
         if(part.filter.isBlank())return true;
         ParsedFilter filter=filter(part);boolean match=filter.ids().contains(BuiltInRegistries.FLUID.getKey(stack.getFluid()).toString());
-        if(!match)for(var tag:filter.fluidTags())if(stack.getFluid().is(tag)){match=true;break;}
+        if(!match)for(var tag:filter.fluidTags())if(stack.typeHolder().is(tag)){match=true;break;}
         return match==part.whitelist;
     }
     public static List<Part.Row> sample(MinecraftServer server,NetworkEngine.Ref ref,List<Part.Link> targets,int hosts){

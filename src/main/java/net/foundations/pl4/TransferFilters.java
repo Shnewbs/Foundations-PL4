@@ -35,7 +35,7 @@ public final class TransferFilters {
     public static boolean fluids(FluidStack stack,Part p,boolean input){
         if(p.kind==Kind.TRANSFER_NODE&&!p.fluids)return false;
         Rule rule=rule(p,input);boolean match=rule.ids().contains(BuiltInRegistries.FLUID.getKey(stack.getFluid()).toString());
-        if(!match)for(var tag:rule.fluids())if(stack.getFluid().is(tag)){match=true;break;}
+        if(!match)for(var tag:rule.fluids())if(stack.typeHolder().is(tag)){match=true;break;}
         return allowed(p,input,rule,match);
     }
     public static String mode(String mode){return MODES.contains(mode)?mode:"INHERIT";}

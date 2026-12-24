@@ -35,8 +35,8 @@ final class DisplayLayersScreen extends Screen {
         }
         addRenderableWidget(Button.builder(Component.literal("Back to editor"),b->onClose()).bounds(left+10,top+h-31,w-20,20).build());
     }
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){
-        super.extractBackground(g,mx,my,partial);g.fill(left,top,left+w,top+h,0xF0182228);
+    @Override public void extractBackground(GuiGraphicsExtractor g){
+        super.extractBackground(g);g.fill(left,top,left+w,top+h,0xF0182228);
         g.text(font,title,left+10,top+9,0xFFE3F2F4,false);
         g.text(font,font.plainSubstrByWidth("Page "+(parent.part.displayPage+1)+" · Frontmost first · "+parent.selectionCount()+" selected",w-20),left+10,top+25,0xFF92CAD2,false);
         String hint=parent.message.isBlank()?"Shift: toggle selection · Ctrl+A: select page":parent.message;

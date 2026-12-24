@@ -157,7 +157,7 @@ public final class PartScreen extends Screen {
     }
     private int contentHeight(){return contentWidgets.values().stream().mapToInt(Integer::intValue).max().orElse(top+52)+20-(top+52);}
     private int settingsViewport(){return Math.max(1,h-90);}
-    private void layoutContent(){int bottom=contentWidgets.values().stream().mapToInt(Integer::intValue).max().orElse(top+52)+20;contentScroll=Math.clamp(contentScroll,0,Math.max(0,bottom-(top+h-38)));contentWidgets.forEach((widget,y)->{widget.setY(y-contentScroll);widget.visible=widget.getY()>=top+52&&widget.getY()+20<=top+h-35;});}
+    private void layoutContent(){int bottom=contentWidgets.values().stream().mapToInt(Integer::intValue).max().orElse(top+52)+20;contentScroll=Math.clamp(contentScroll,0,Math.max(0,bottom-(top+h-38)));contentWidgets.forEach((widget,y)->{widget.setY(y-contentScroll);widget.setVisible(widget.getY()>=top+52&&widget.getY()+20<=top+h-35);});}
     private static String next(String[] values,String current){for(int i=0;i<values.length;i++)if(values[i].equals(current))return values[(i+1)%values.length];return values[0];}
     private void toggle(String key,String label,boolean initial,int x,int y){button(label+": "+(initial?"On":"Off"),x,y,72,new Button.OnPress(){boolean value=initial;public void onPress(Button b){value=!value;send(key,Boolean.toString(value));b.setMessage(Component.literal(label+": "+(value?"On":"Off")));}});}
     private static Tooltip transferTooltip(int mode){return Tooltip.create(Component.literal(switch(mode){
@@ -184,9 +184,9 @@ public final class PartScreen extends Screen {
      * Screen.render calls this before rendering its widgets in Minecraft 1.21.1.
      * Finish the native world blur/dim pass before drawing any PL4 pixels.
      */
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){
-        super.extractBackground(g,mx,my,partial);
-        hoveredRowTooltip=null;
+    @Override public void extractBackground(GuiGraphicsExtractor g){
+        super.extractBackground(g);
+        hoveredRowTooltip=null;int mx=g.mouseX(),my=g.mouseY();
         g.fill(left,top,left+w,top+h,0xF21B2533);g.fill(left,top,left+w,top+22,0xFF293D56);
         g.text(font,title,left+10,top+7,0xFFE4F3FF,false);
         if(!displayError.isBlank())g.text(font,font.plainSubstrByWidth(displayError,w-180),left+126,top+h-21,0xFFFFA5A5,false);
@@ -202,16 +202,16 @@ public final class PartScreen extends Screen {
             if(part.rows.size()>count){int track=h-112;int thumb=Math.max(12,track*count/part.rows.size());int sy=top+73+(track-thumb)*scroll/Math.max(1,part.rows.size()-count);g.fill(left+w-8,top+73,left+w-5,top+73+track,0xFF30445C);g.fill(left+w-8,sy,left+w-5,sy+thumb,0xFF79D3FF);}
             g.text(font,part.rows.size()+" data rows"+(editable?"":" · read only"),left+12,top+h-23,0xFF8CAEC5,false);
         }else{
-            for(var e:fields.entrySet()){EditBox box=e.getValue();if(!box.visible)continue;String label=switch(e.getKey()){case "signal_strength"->"Output (0-15)";case "input_filter"->"Receive filter";case "output_filter"->"Send filter";case "clock_pulse"->"Pulse ticks";case "clock_phase"->"Phase ticks";case "input_channel"->"Input channel";case "output_channel"->"Output channel";case "target_query"->"Target search";case "channel_name"->"Channel name";case "energy_voltage"->"EU voltage";case "label"->"Name";case "filter"->"Filter IDs / tags";case "selected"->"Reader name";case "metric","key"->"Data key";case "index"->"Slot / tank / rank";case "threshold"->part.kind==Kind.CLOCK?"Interval":"Threshold";case "color"->"Colour (hex)";default->e.getKey();};if(!e.getKey().equals("priority"))g.text(font,label,left+12,box.getY()+6,0xFFAFC4D9,false);}
+            for(var e:fields.entrySet()){EditBox box=e.getValue();if(!box.isVisible())continue;String label=switch(e.getKey()){case "signal_strength"->"Output (0-15)";case "input_filter"->"Receive filter";case "output_filter"->"Send filter";case "clock_pulse"->"Pulse ticks";case "clock_phase"->"Phase ticks";case "input_channel"->"Input channel";case "output_channel"->"Output channel";case "target_query"->"Target search";case "channel_name"->"Channel name";case "energy_voltage"->"EU voltage";case "label"->"Name";case "filter"->"Filter IDs / tags";case "selected"->"Reader name";case "metric","key"->"Data key";case "index"->"Slot / tank / rank";case "threshold"->part.kind==Kind.CLOCK?"Interval":"Threshold";case "color"->"Colour (hex)";default->e.getKey();};if(!e.getKey().equals("priority"))g.text(font,label,left+12,box.getY()+6,0xFFAFC4D9,false);}
             int viewport=settingsViewport(),content=contentHeight();
             if(content>viewport){int thumb=net.foundations.pl4.core.GuideLayout.thumbSize(viewport,content,viewport);int sy=top+52+net.foundations.pl4.core.GuideLayout.thumbPosition(contentScroll,viewport,content,viewport);g.fill(left+w-8,top+52,left+w-3,top+52+viewport,0xFF30445C);g.fill(left+w-8,sy,left+w-3,sy+thumb,0xFF79D3FF);}
         }
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
+    @Override public void extractRenderState(GuiGraphicsExtractor g){
         // Native Screen.render invokes our background/content hook once, then widgets.
-        super.extractRenderState(g,mx,my,partial);
+        super.extractRenderState(g);
         // Row tooltips belong above the panel, labels and widgets, never in the blur pass.
-        if(hoveredRowTooltip!=null)g.setTooltipForNextFrame(font,hoveredRowTooltip,mx,my);
+        if(hoveredRowTooltip!=null)g.setTooltipForNextFrame(font,hoveredRowTooltip,g.mouseX(),g.mouseY());
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy){if(tab==0){scroll=Math.max(0,scroll-(int)Math.signum(dy)*3);return true;}contentScroll-=((int)Math.signum(dy))*25;layoutContent();return true;}
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=event.button();if(button==com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT&&tab==1&&contentHeight()>settingsViewport()&&x>=left+w-10&&x<left+w&&y>=top+52&&y<top+52+settingsViewport()){

@@ -110,7 +110,7 @@ public final class Part {
         public static String number(double d){return DisplayElements.number(d,false);}
         public CompoundTag save(){CompoundTag t=new CompoundTag();t.putString("key",key);t.putString("name",name);t.putDouble("value",value);t.putDouble("capacity",capacity);t.putString("unit",unit);if(!previewItem.isEmpty())t.put("item",previewItem.copy());if(!previewFluid.isEmpty())t.put("fluid",previewFluid.copy());return t;}
         public static Row load(CompoundTag t){return new Row(t.getString("key").orElse(""),t.getString("name").orElse(""),t.getDouble("value").orElse(0.0),t.getDouble("capacity").orElse(0.0),t.getString("unit").orElse(""));}
-        public static Row load(CompoundTag t,HolderLookup.Provider registry){
+        public static Row load(CompoundTag t,HolderGetter.Provider registry){
             ItemStack item=net.foundations.pl4.NbtStacks.item(registry,t.getCompound("item").orElseGet(CompoundTag::new));FluidStack fluid=net.foundations.pl4.NbtStacks.fluid(registry,t.getCompound("fluid").orElseGet(CompoundTag::new));
             return new Row(t.getString("key").orElse(""),t.getString("name").orElse(""),t.getDouble("value").orElse(0.0),t.getDouble("capacity").orElse(0.0),t.getString("unit").orElse(""),item,fluid,t.getCompound("item").orElseGet(CompoundTag::new),t.getCompound("fluid").orElseGet(CompoundTag::new));
         }
@@ -134,7 +134,7 @@ public final class Part {
                 DisplayElements.TextAlign.parse(t.getString("textAlign").orElse("")),t.getBoolean("wrap").orElse(false),t.contains("textScale")?t.getFloat("textScale").orElse(0f):1F,new DisplayElements.Options(t.getString("group").orElse(""),t.getBoolean("locked").orElse(false),t.getBoolean("hidden").orElse(false),t.getInt("background").orElse(-1),t.getInt("border").orElse(-1),t.getInt("actionPage").orElse(-1))));
         }
     }
-    public CompoundTag save(HolderLookup.Provider registry, boolean sync) {
+    public CompoundTag save(HolderGetter.Provider registry, boolean sync) {
         CompoundTag t = new CompoundTag(); t.putString("kind",kind.id);for(int page=0;page<DisplayElements.MAX_PAGES;page++)if(!pageNames.get(page).isEmpty())t.putString("pageName"+page,pageNames.get(page));t.putInt("clockPulse",clockPulse);t.putInt("clockPhase",clockPhase);t.putBoolean("clockPaused",clockPaused);t.putString("inputChannel",inputChannel);t.putString("outputChannel",outputChannel); t.putInt("face",face.ordinal()); t.store("identity",net.minecraft.core.UUIDUtil.CODEC,identity);
         if (owner != null) t.store("owner",net.minecraft.core.UUIDUtil.CODEC,owner);
         t.putString("displayMode",displayMode.name());t.putInt("displayPage",displayPage);t.putInt("layoutWidth",layoutWidth);t.putInt("layoutHeight",layoutHeight);
@@ -176,7 +176,7 @@ public final class Part {
         }
         return t;
     }
-    public static Part load(CompoundTag t, HolderLookup.Provider registry) {
+    public static Part load(CompoundTag t, HolderGetter.Provider registry) {
         Kind k = Kind.byId(t.getString("kind").orElse("")); if (k == null) return null;
         Part p = new Part(k, Direction.from3DDataValue(t.getInt("face").orElse(0)), t.read("owner",net.minecraft.core.UUIDUtil.CODEC).isPresent() ? t.read("owner",net.minecraft.core.UUIDUtil.CODEC).orElseThrow() : null);
         if (t.read("identity",net.minecraft.core.UUIDUtil.CODEC).isPresent()) p.identity = t.read("identity",net.minecraft.core.UUIDUtil.CODEC).orElseThrow();

@@ -1,19 +1,12 @@
-# Foundations PL4 - Minecraft 26.3 - 0.2a.1
+# Foundations PL4 - Minecraft 26.4.1 - 0.2a-port.1
 
-Standalone NeoForge alpha port. Java 25. Further API testing is still required.
+Standalone NeoForge alpha port. Requires NeoForge 26.4.1.5-beta or newer for 26.4.1, and Java 25.
 
-This revision indexes network membership and storage lookups and adapts the Wireless Storage panel to a 320×240 scaled window. Client visuals and large-network benchmarks remain pending.
+Build and test with `bash gradlew build runGameTestServer`. The release workflow runs
+the offline regressions and all 202 registered native tests before publishing the
+target-specific JAR, source JAR, source ZIP and checksums from the exact tag.
 
-Network-wide Wireless Storage with search/sorting, cross-inventory withdrawals,
-offhand deposits, permission revalidation and component-safe variants. Receiver
-and Entity Node settings provide validated component selection.
-
-Build with `bash gradlew build runGameTestServer`. The release workflow verifies
-all 192 registered native tests, offline regressions and standalone packaging
-before publishing the target-specific JAR, source JAR, source ZIP and checksums.
-A successful compile is not installed-mod or real-client acceptance.
-
-Use only the JAR for this exact Minecraft version. Both client and server must
-use protocol 5 builds. Back up worlds before upgrading. No Sonar Core or
-MCMultiPart runtime dependency is required. See [release notes](docs/releases/0.2a.1.md)
-and [field guide](docs/FIELD_GUIDE.md).
+Use only the JAR for this exact Minecraft version, on both client and server. Back up
+worlds before upgrading. No Sonar Core or MCMultiPart runtime dependency is required.
+See the [release notes](docs/releases/0.2a-port.1.md) for what has and has not been
+tested, and the [field guide](docs/FIELD_GUIDE.md).

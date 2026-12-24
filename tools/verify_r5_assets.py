@@ -84,7 +84,7 @@ assert '.getBlockEntity(' not in renderer,'Renderer must not rediscover topology
 assert 'cachedGroups' in (JAVA/'NetworkEngine.java').read_text()
 assert 'DisplayNetworks.sample();' in (JAVA/'NetworkEngine.java').read_text()
 assert 'addDataSlots(data)' in (JAVA/'HammerMenu.java').read_text()
-assert 'HAMMER_MENU.get(),HammerScreen::new' in (JAVA/'client/PLClient.java').read_text()
+assert 'SCREENS.registerScreen(FoundationsPL4.HAMMER_MENU,HammerScreen::new)' in (JAVA/'client/PLClient.java').read_text()
 assert 'context.bakeLayer(HammerModel.LAYER)' in (JAVA/'client/HammerRenderer.java').read_text()
 assert 'root.render(pose,vertices,light,overlay)' in (JAVA/'client/HammerModel.java').read_text()
 screen=(JAVA/'client/HammerScreen.java').read_text()

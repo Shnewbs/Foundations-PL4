@@ -19,8 +19,8 @@ final class DisplayColorPickerScreen extends Screen {
     }
     private int columns(){return 6;}private int cell(){return 34;}private int gap(){return 5;}
     private int gridX(){return left+14;}private int gridY(){return top+56;}
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){
-        super.extractBackground(g,mx,my,partial);g.fill(left,top,left+w,top+h,0xFA171C20);g.fill(left,top,left+w,top+26,0xFF2A3B42);g.fill(left,top,left+3,top+h,0xFF62C7D6);
+    @Override public void extractBackground(GuiGraphicsExtractor g){
+        super.extractBackground(g);int mx=g.mouseX(),my=g.mouseY();g.fill(left,top,left+w,top+h,0xFA171C20);g.fill(left,top,left+w,top+26,0xFF2A3B42);g.fill(left,top,left+3,top+h,0xFF62C7D6);
         g.text(font,title,left+10,top+9,0xFFFFFFFF,false);g.text(font,"Click a swatch. The chosen value is written back to the hex field.",left+10,top+34,0xFFB8CDD0,false);
         int i=0;for(var sw:EditorPalette.PRESETS){int col=i%columns(),row=i/columns(),x=gridX()+col*(cell()+gap()),y=gridY()+row*(cell()+gap());boolean hover=mx>=x&&mx<x+cell()&&my>=y&&my<y+cell();int rgb=sw.rgb();
             g.fill(x,y,x+cell(),y+cell(),0xFF000000|rgb);g.outline(x-1,y-1,cell()+2,cell()+2,(rgb==selected?0xFFFFFFFF:(hover?0xFF62C7D6:0xFF48575D)));i++;}
