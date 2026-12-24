@@ -33,8 +33,8 @@ See [0.2b.0 release notes](docs/releases/0.2b.0.md), [0.2a.1 release notes](docs
 | Minecraft | Runtime JAR | Java | Release |
 |---|---|---|---|
 | 1.21.1 | `FoundationsPL4-1.21.1-0.2b.0.jar` | 21 | [v0.2b.0](https://github.com/Shnewbs/Foundations-PL4/releases/tag/v0.2b.0) |
-| 26.1.2 | `FoundationsPL4-26.1.2-0.2b.0.jar` | 25 | [mc26.1.2-v0.2b.0](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.1.2-v0.2b.0) |
-| 26.3 | `FoundationsPL4-26.3-0.2b.0.jar` | 25 | [mc26.3-v0.2b.0](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.3-v0.2b.0) |
+| 26.1.2 | `FoundationsPL4-26.1.2-0.2b.1.jar` | 25 | [mc26.1.2-v0.2b.1](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.1.2-v0.2b.1) |
+| 26.3 | `FoundationsPL4-26.3-0.2b.1.jar` | 25 | [mc26.3-v0.2b.1](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.3-v0.2b.1) |
 | 26.4.1 (alpha) | `FoundationsPL4-26.4.1-0.2a-port.2.jar` | 25 | [mc26.4.1-v0.2a-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2a-port.2) |
 
 Each release contains the runtime JAR, source JAR, full source archive and checksums. Native validation covers NeoForge 21.1.250, 26.1.2.114, and separate 26.3.0.23-beta / 26.3.0.39-beta builds. The 26.3 published artifact is built against 26.3.0.23-beta. Do not relabel one target's JAR as another target.

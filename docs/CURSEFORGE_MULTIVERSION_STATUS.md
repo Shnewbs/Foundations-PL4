@@ -2,13 +2,22 @@
 
 Latest recorded upload reconciliation: October 22, 2026. RC source/build preparation was updated October 22; historical sections retain their original snapshot dates.
 
+## December 24, 2026 — 0.2b.1 hammer label fix (beta)
+
+| Minecraft | GitHub release | CurseForge file ID | Native gate |
+|---|---|---:|---|
+| 26.3 | [mc26.3-v0.2b.1](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.3-v0.2b.1) | 10586939 | 192 fixtures on 26.3.0.23-beta and 26.3.0.39-beta |
+| 26.1.2 | [mc26.1.2-v0.2b.1](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.1.2-v0.2b.1) | 10586959 | 192 fixtures |
+
+Built and tested locally from the 0.2b.0 tags. The only mod code change is the Forging Hammer label colour; the unreleased RC development work is not included. The API accepted both files; CurseForge approval was not checked.
+
 ## December 24, 2026 — first 26.4.1 port (alpha)
 
 | Minecraft | GitHub release | CurseForge file ID | Native gate |
 |---|---|---:|---|
 | 26.4.1 | [mc26.4.1-v0.2a-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2a-port.2) | 10586778 | 202 GameTests on NeoForge 26.4.1.5-beta |
 
-The [upload run](https://github.com/Shnewbs/Foundations-PL4/actions/runs/51671983107) submitted this one tag with **alpha** maturity; the API accepted it, and CurseForge approval was not checked. Runtime SHA-256: `babc2dbca906a4e25e438701dbdc1108acacbae73be9e4e363e801ef125d57ed`. This brings the published inventory to **25 exact targets**. The other 24 keep their earlier files. `mc26.4.1-v0.2a-port.1` is a tag without a release.
+The [upload run](https://github.com/Shnewbs/Foundations-PL4/actions/runs/51671983107) submitted this one tag with **alpha** maturity; the API accepted it, and CurseForge approval was not checked. Runtime SHA-256: `babc2dbca906a4e25e438701dbdc1108acacbae73be9e4e363e801ef125d57ed`. This brings the published inventory to **25 exact targets**. At that point the other 24 kept their earlier files. `mc26.4.1-v0.2a-port.1` is a tag without a release.
 
 ## Additional RC qualification evidence — no publication
 

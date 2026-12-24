@@ -2,7 +2,7 @@
 
 Minecraft 26.4.1 is ported on `mc/26.4.1` and released as the alpha [mc26.4.1-v0.2a-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2a-port.2) (CurseForge file 10586778). It passed 202/202 native GameTests and a development client check.
 
-`mc/26.3` (`53e46141`) and `mc/26.1.2` (`76a02397`) now detect cable ports reopened beside a cached network and draw the Forging Hammer labels again. Both pass 201/201 native GameTests: 26.3 in [CI](https://github.com/Shnewbs/Foundations-PL4/actions/runs/51670106764) on both loader builds, 26.1.2 locally. Neither fix is released for those versions yet, and RC clearance is unchanged. The same network code on other branches has not been checked.
+`mc/26.3` (`53e46141`) and `mc/26.1.2` (`76a02397`) now detect cable ports reopened beside a cached network and draw the Forging Hammer labels again. Both pass 201/201 native GameTests: 26.3 in [CI](https://github.com/Shnewbs/Foundations-PL4/actions/runs/51670106764) on both loader builds, 26.1.2 locally. The hammer fix is released for both as `0.2b.1`. The network fix concerns cache checks that exist only in the unreleased development source, so 0.2b.0 and 0.2b.1 do not need it. RC clearance is unchanged. The same network code on other branches has not been checked.
 
 ### October 31, 2026 — 217/217 exact native verified; independent provider clean-exit receipt guard
 
