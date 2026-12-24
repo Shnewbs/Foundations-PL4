@@ -96,7 +96,7 @@ public final class HostEntity extends BlockEntity {
         lastCableSync=cable!=null&&cable.kind.cable()?new CableSync(cable,cable.status,cable.signal,List.copyOf(cable.rows)):null;
     }
     public int output(Direction side){
-        return parts.values().stream().filter(p->p.kind==Kind.SIGNALLER||p.kind==Kind.REDSTONE_RECEIVER||p.kind==Kind.CLOCK).mapToInt(p->p.signal).max().orElse(0);
+        return parts.values().stream().filter(p->(p.kind==Kind.SIGNALLER||p.kind==Kind.REDSTONE_RECEIVER||p.kind==Kind.CLOCK||p.kind==Kind.REDSTONE_NODE&&p.redstoneOutput&&side==p.face.getOpposite())&&!NetworkEngine.samplingOwn(p)).mapToInt(p->p.signal).max().orElse(0);
     }
     protected void saveAdditional(CompoundTag t,net.minecraft.core.RegistryAccess r){super.saveAdditional(t);write(t,r,false);}
     private void write(CompoundTag t,net.minecraft.core.RegistryAccess r,boolean sync){
