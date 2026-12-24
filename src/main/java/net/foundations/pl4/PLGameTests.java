@@ -298,4 +298,62 @@ public final class PLGameTests {
         h.assertTrue(silk.size()==1&&silk.getFirst().is(FoundationsPL4.ORE.get().asItem()),"Silk Touch must preserve the ore block");h.succeed();
     }
 
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void creativeEntityTransceiverKeepsItsLink(GameTestHelper h){
+        // Vanilla hands creative players' items over as a disposable copy.
+        var player=h.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
+        ItemStack held=new ItemStack(FoundationsPL4.item("entitytransceiver"));player.setItemInHand(hand,held);
+        var stand=h.spawn(net.minecraft.world.entity.EntityTypes.ARMOR_STAND,new BlockPos(2,1,2));
+        held.getItem().interactLivingEntity(held.copy(),player,stand,hand);
+        Part.Link link=ToolItem.link(player.getItemInHand(hand));
+        h.assertTrue(link!=null&&stand.getUUID().equals(link.entity()),"Creative players must be able to bind an entity");h.succeed();
+    }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=200)
+    public static void redstoneNodeOutputPowersThroughSolidBlocks(GameTestHelper h){
+        h.setBlock(new BlockPos(1,1,1),Blocks.REDSTONE_BLOCK);h.setBlock(new BlockPos(5,1,1),Blocks.STONE);h.setBlock(new BlockPos(6,1,1),Blocks.REDSTONE_LAMP);
+        host(h,new BlockPos(2,1,1),Kind.REDSTONE_NODE,Direction.WEST);host(h,new BlockPos(3,1,1),Kind.REDSTONE_CABLE,Direction.DOWN);
+        HostEntity out=host(h,new BlockPos(4,1,1),Kind.REDSTONE_NODE,Direction.EAST);Part node=out.parts.get(Direction.EAST.ordinal());node.redstoneOutput=true;
+        Part saved=Part.load(node.save(h.getLevel().registryAccess(),false),h.getLevel().registryAccess());
+        h.assertTrue(saved.redstoneOutput,"Output mode must be saved");
+        h.runAtTickTime(60,()->{
+            h.assertTrue(node.signal==15,"A node must read the power source it is attached to");
+            h.assertTrue(out.output(Direction.WEST)==15&&out.output(Direction.UP)==0,"An output node powers only its attached face");
+            h.assertBlockProperty(new BlockPos(6,1,1),net.minecraft.world.level.block.RedstoneLampBlock.LIT,true);
+            h.setBlock(new BlockPos(1,1,1),Blocks.AIR);
+        });
+        h.runAtTickTime(130,()->{
+            h.assertTrue(node.signal==0,"Losing the source must clear the network");
+            h.assertBlockProperty(new BlockPos(6,1,1),net.minecraft.world.level.block.RedstoneLampBlock.LIT,false);h.succeed();
+        });
+    }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=200)
+    public static void redstoneNetworkCannotLatchItselfOn(GameTestHelper h){
+        // Input and output nodes share one stone block. Only the outside source may keep the network on.
+        h.setBlock(new BlockPos(1,1,1),Blocks.STONE);h.setBlock(new BlockPos(1,1,2),Blocks.REDSTONE_BLOCK);
+        HostEntity in=host(h,new BlockPos(2,1,1),Kind.REDSTONE_NODE,Direction.WEST);host(h,new BlockPos(2,2,1),Kind.REDSTONE_CABLE,Direction.DOWN);
+        HostEntity out=host(h,new BlockPos(1,2,1),Kind.REDSTONE_NODE,Direction.DOWN);Part node=out.parts.get(Direction.DOWN.ordinal());node.redstoneOutput=true;
+        h.runAtTickTime(60,()->{h.assertTrue(node.signal==15,"The outside source must turn the network on");h.setBlock(new BlockPos(1,1,2),Blocks.AIR);});
+        h.runAtTickTime(130,()->{h.assertTrue(node.signal==0&&in.parts.get(6).signal==0,"A network must not read back its own output");h.succeed();});
+    }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=100)
+    public static void linkedDevicesReportTheirNetworkStatus(GameTestHelper h){
+        Part receiver=host(h,new BlockPos(2,1,2),Kind.DATA_RECEIVER,Direction.DOWN).parts.get(0);
+        Part entities=host(h,new BlockPos(5,1,2),Kind.ENTITY_NODE,Direction.DOWN).parts.get(0);
+        h.runAtTickTime(45,()->{
+            h.assertTrue(receiver.status.startsWith("Connected")&&entities.status.startsWith("Connected"),"Connected devices must not keep waiting for a network");
+            h.assertTrue(!entities.rows.isEmpty(),"An unlinked Entity Node counts nearby entities");
+            entities.links.add(new Part.Link(h.getLevel().dimension().identifier().toString(),h.absolutePos(new BlockPos(5,1,2)),Direction.UP,UUID.randomUUID(),null));
+        });
+        h.runAtTickTime(90,()->{h.assertTrue(entities.rows.isEmpty(),"Linking an entity must clear the stale nearby count");h.succeed();});
+    }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void partsReplaceGrassInsteadOfFloatingAboveIt(GameTestHelper h){
+        BlockPos grass=new BlockPos(2,2,2);h.setBlock(grass.below(),Blocks.DIRT);h.setBlock(grass,Blocks.SHORT_GRASS);
+        var player=h.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);var hand=net.minecraft.world.InteractionHand.MAIN_HAND;BlockPos at=h.absolutePos(grass);
+        player.setPos(at.getX()+.5,at.getY()+2,at.getZ()+.5);
+        ItemStack cable=new ItemStack(FoundationsPL4.PART_ITEMS.get(Kind.DATA_CABLE).get(),2);player.setItemInHand(hand,cable);
+        cable.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at),Direction.UP,at,false)));
+        h.assertTrue(h.getLevel().getBlockEntity(at) instanceof HostEntity,"Replaceable plants must be replaced like any vanilla placement");
+        h.assertTrue(h.getLevel().isEmptyBlock(at.above()),"Nothing may be placed above the clicked plant");h.succeed();
+    }
 }

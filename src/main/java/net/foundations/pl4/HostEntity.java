@@ -58,7 +58,7 @@ public final class HostEntity extends BlockEntity {
     @Override public void preRemoveSideEffects(BlockPos pos,BlockState next){
         if(level!=null&&!level.isClientSide()){
             for(Part part:parts.values())net.minecraft.world.level.block.Block.popResource(level,pos,PartItem.stack(part,level.registryAccess()));
-            parts.clear();NetworkEngine.invalidate(level);level.updateNeighborsAt(pos,getBlockState().getBlock());
+            parts.clear();NetworkEngine.invalidate(level);NetworkEngine.signalChanged(level,pos);
         }
         super.preRemoveSideEffects(pos,next);
     }
@@ -102,7 +102,7 @@ public final class HostEntity extends BlockEntity {
         lastCableSync=cable!=null&&cable.kind.cable()?new CableSync(cable,cable.status,cable.signal,List.copyOf(cable.rows)):null;
     }
     public int output(Direction side){
-        return parts.values().stream().filter(p->p.kind==Kind.SIGNALLER||p.kind==Kind.REDSTONE_RECEIVER||p.kind==Kind.CLOCK).mapToInt(p->p.signal).max().orElse(0);
+        return parts.values().stream().filter(p->(p.kind==Kind.SIGNALLER||p.kind==Kind.REDSTONE_RECEIVER||p.kind==Kind.CLOCK||p.kind==Kind.REDSTONE_NODE&&p.redstoneOutput&&side==p.face.getOpposite())&&!NetworkEngine.samplingOwn(p)).mapToInt(p->p.signal).max().orElse(0);
     }
     protected void saveAdditional(CompoundTag tag,HolderGetter.Provider registry){write(tag,registry,false);}
     @Override protected void saveAdditional(ValueOutput output){super.saveAdditional(output);var tag=new CompoundTag();write(tag,persistenceLookup(),false);output.store(tag);}

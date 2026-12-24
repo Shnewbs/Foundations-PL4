@@ -576,7 +576,7 @@ Signal networks and simple numeric conditions.
 
 ### SIGNAL NETWORK
 
-Redstone Nodes/emitters sample supported redstone inputs. Redstone Cable and receivers propagate sampled signals on their separate network.
+Redstone Nodes and emitters read the block they are attached to, and power reaching it. Set a Redstone Node to Output in Settings and it powers its attached block from the cable network instead. Redstone Cable carries the signal; receivers output it on every side.
 
 ### SIGNALLER
 

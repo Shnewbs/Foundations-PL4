@@ -92,6 +92,9 @@ public final class PartScreen extends Screen {
                     filterMode.active=editable&&part.routeEditable();filterMode.setTooltip(Tooltip.create(Component.literal("INHERIT uses the existing Transfer Node filter; normal Nodes accept all. ALLOW/DENY uses this direction's IDs or #tags. Blank accepts all. Drain escrow before editing.")));y+=28;
                 }
             }
+            if(part.kind==Kind.REDSTONE_NODE){
+                button("Redstone: "+(part.redstoneOutput?"Output":"Input"),left+12,y,132,b->{send("redstone_output",Boolean.toString(!part.redstoneOutput));b.setMessage(Component.literal("Redstone: "+(part.redstoneOutput?"Input":"Output")));}).setTooltip(Tooltip.create(Component.literal("Input reads the attached block. Output powers it from the redstone network.")));y+=28;
+            }
             if(part.kind==Kind.CLOCK){
                 field("clock_pulse","Pulse ticks (0 = auto)",Integer.toString(part.clockPulse),x,y,fw);y+=28;
                 field("clock_phase","Phase ticks",Integer.toString(part.clockPhase),x,y,fw);y+=28;

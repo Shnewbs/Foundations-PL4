@@ -309,9 +309,11 @@ public final class NetworkEngine {
     private static void process(MinecraftServer server,List<Ref> refs,int hosts,boolean redstone,List<Part.Link> targets,List<Ref> readers,TransferEngine.Plan transfers){
         if(redstone){
             int signal=0;
-            for(Ref r:refs)if(r.part.kind==Kind.REDSTONE_NODE||r.part.kind==Kind.REDSTONE_EMITTER)signal=Math.max(signal,r.level().getBestNeighborSignal(r.host.getBlockPos().relative(r.part.face)));
+            samplingInputs=refs;
+            try{for(Ref r:refs)if(r.part.kind==Kind.REDSTONE_NODE&&!r.part.redstoneOutput||r.part.kind==Kind.REDSTONE_EMITTER)signal=Math.max(signal,inputSignal(r));}
+            finally{samplingInputs=null;}
             String status="Connected: "+hosts+" hosts";
-            for(Ref r:refs){r.part.rows.clear();r.part.rows.add(new Part.Row("signal","Redstone",signal,15,""));r.part.status=status;if(r.part.kind==Kind.REDSTONE_RECEIVER)setSignal(r,signal);else if(r.part.kind==Kind.REDSTONE_CABLE)r.part.signal=signal;}
+            for(Ref r:refs){r.part.rows.clear();r.part.rows.add(new Part.Row("signal","Redstone",signal,15,""));r.part.status=status;if(r.part.kind==Kind.REDSTONE_RECEIVER)setSignal(r,signal);else if(r.part.kind==Kind.REDSTONE_NODE)setSignal(r,r.part.redstoneOutput?signal:0);else if(r.part.kind==Kind.REDSTONE_CABLE)r.part.signal=signal;}
             return;
         }
         for(Ref r:readers){
@@ -332,8 +334,10 @@ public final class NetworkEngine {
         Map<String,Ref> readerLookup=null;
         for(Ref r:refs){
             Part p=r.part;
-            if(p.kind.cable()||p.kind==Kind.ARRAY)p.status=connectionStatus;
+            if(p.kind.cable()||p.kind==Kind.ARRAY||p.kind.receiver()||p.kind==Kind.ENTITY_NODE)p.status=connectionStatus;
             if(p.kind==Kind.NODE)p.status=WirelessItemTransfers.available(p)?connectionStatus:"Item storage paused; inspect node escrow";
+            if(p.kind==Kind.ENTITY_NODE&&!p.links.isEmpty())p.rows.clear();
+            if(p.kind==Kind.TRANSFER_NODE&&!PLConfig.TRANSFERS.get())p.status="Transfers disabled by server";
             if(p.kind==Kind.ENTITY_NODE&&p.links.isEmpty()){
                 int count=r.level().getEntities(null,new net.minecraft.world.phys.AABB(r.host.getBlockPos()).inflate(PLConfig.ENTITY_RANGE.get())).size();
                 p.rows.clear();p.rows.add(new Part.Row("entities","Nearby entities",count,0,""));
@@ -372,5 +376,21 @@ public final class NetworkEngine {
         if(PLConfig.TRANSFERS.get())TransferEngine.run(server,transfers);
     }
     public static boolean compare(double a,double b,String op){return switch(op){case ">"->a>b;case "<"->a<b;case "<="->a<=b;case "="->Double.compare(a,b)==0;case "!="->Double.compare(a,b)!=0;default->a>=b;};}
-    private static void setSignal(Ref r,int signal){if(r.part.signal!=signal){r.part.signal=signal;r.host.setChanged();r.level().updateNeighborsAt(r.host.getBlockPos(),r.host.getBlockState().getBlock());}}
+    /** While a redstone network reads its inputs, its own outputs are silent so it cannot latch itself on. */
+    private static List<Ref> samplingInputs;
+    static boolean samplingOwn(Part part){
+        if(samplingInputs!=null)for(Ref r:samplingInputs)if(r.part==part)return true;
+        return false;
+    }
+    /** Power from the attached block itself (PL2), or reaching it from its other neighbours. */
+    private static int inputSignal(Ref r){
+        BlockPos target=r.host.getBlockPos().relative(r.part.face);
+        return Math.max(r.level().getBlockState(target).getSignal(r.level(),target,r.part.face),r.level().getBestNeighborSignal(target));
+    }
+    /** Devices power solid blocks strongly, so blocks behind those must hear about changes too. */
+    static void signalChanged(Level level,BlockPos pos){
+        var block=FoundationsPL4.HOST.get();level.updateNeighborsAt(pos,block);
+        for(Direction side:Direction.values()){BlockPos next=pos.relative(side);if(level.hasChunkAt(next))level.updateNeighborsAt(next,block);}
+    }
+    private static void setSignal(Ref r,int signal){if(r.part.signal!=signal){r.part.signal=signal;r.host.setChanged();signalChanged(r.level(),r.host.getBlockPos());}}
 }

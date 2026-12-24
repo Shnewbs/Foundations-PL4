@@ -31,7 +31,7 @@ public final class ToolItem extends Item {
             if(!host.canEdit(player)||!level.mayInteract(player,pos))return InteractionResult.FAIL;
             if(player.isShiftKeyDown()){
                 host.parts.remove(part.slot());Block.popResource(level,pos,PartItem.savedStack(part,level.registryAccess()));
-                if(host.parts.isEmpty())level.removeBlock(pos,false);else host.changed();
+                if(host.parts.isEmpty())level.removeBlock(pos,false);else {host.changed();if(part.signal>0)NetworkEngine.signalChanged(level,pos);}
             }else if(part.kind.cable()) {
                 Direction side=host.cableDirection(new BlockHitResult(c.getClickLocation(),c.getClickedFace(),pos,false));
                 part.blockedFaces=net.foundations.pl4.core.ConnectionRules.toggle(part.blockedFaces,side.ordinal());
@@ -73,7 +73,7 @@ public final class ToolItem extends Item {
     }
     @Override public InteractionResult interactLivingEntity(ItemStack stack,Player player,LivingEntity entity,InteractionHand hand){
         if(mode!=Mode.ENTITY_LINK)return InteractionResult.PASS;
-        if(!player.level().isClientSide()){save(stack,new Part.Link(entity.level().dimension().identifier().toString(),entity.blockPosition(),Direction.UP,entity.getUUID(),null));player.sendOverlayMessage(Component.literal("Linked "+entity.getName().getString()));}return InteractionResult.SUCCESS;
+        if(!player.level().isClientSide()){save(player.getItemInHand(hand),new Part.Link(entity.level().dimension().identifier().toString(),entity.blockPosition(),Direction.UP,entity.getUUID(),null));player.sendOverlayMessage(Component.literal("Linked "+entity.getName().getString()));}return InteractionResult.SUCCESS;
     }
     @Override public InteractionResult use(Level l,Player player,InteractionHand hand){
         ItemStack stack=player.getItemInHand(hand);
