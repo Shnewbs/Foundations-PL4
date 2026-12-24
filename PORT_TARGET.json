@@ -4,7 +4,7 @@
   "forge": "41.1.0",
   "java": 17,
   "source_baseline": "mc/1.19.1",
-  "required_native_tests": 191,
+  "required_native_tests": 199,
   "release_allowed": false,
   "client_visuals": "PENDING",
   "installed_optional_apis": "PENDING"
