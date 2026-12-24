@@ -40,8 +40,8 @@ class PublisherSafety1182(unittest.TestCase):
                       "checked-source.zip", "SOURCE_COMMIT.txt", "SOURCE_ARCHIVE_SHA256SUMS.txt"):
             self.assertIn(token, self.native)
 
-    def test_native_193_tests_not_disabled(self):
-        for token in ("clean build runGameTestServer", "All 193 required tests passed",
+    def test_native_201_tests_not_disabled(self):
+        for token in ("clean build runGameTestServer", "All 201 required tests passed",
                       "actions/setup-java@v4", "java-version: '17'"):
             self.assertIn(token, self.native)
 
