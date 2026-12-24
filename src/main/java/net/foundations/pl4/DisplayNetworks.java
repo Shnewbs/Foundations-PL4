@@ -162,6 +162,11 @@ public final class DisplayNetworks {
     private static NetworkEngine.Ref reader(List<NetworkEngine.Ref> readers,String selector){
         return SignallerLogic.readerRef(readers,selector);
     }
+    /** The unique reader feeding an element of this canvas root, or null. */
+    static Part source(Part root,String selector){
+        for(var canvas:canvases)if(canvas.root.part()==root){var ref=reader(canvas.readers,selector.trim().isEmpty()?root.selected:selector);return ref==null?null:ref.part();}
+        return null;
+    }
     public static List<Part.Row> preview(HostEntity host,Part part,String selector){
         if(host.getLevel() instanceof ServerLevel level)NetworkEngine.ensureLiveDisplayTopology(level.getServer());
         for(var canvas:canvases)if(canvas.tiles.stream().anyMatch(t->t.part()==part)){

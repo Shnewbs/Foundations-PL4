@@ -21,6 +21,9 @@ public final class Part {
     public final List<net.foundations.pl4.core.SignalRules.Statement> statements=new ArrayList<>();
     public boolean statementsAll=true;
     public int signalStrength=15;
+    public boolean statementsFalse; // Signaller: match statements that are false.
+    public int receiverMode; // Redstone Receiver: SignalRules.emitters.
+    public boolean redstoneOutput; // Redstone Node direction; old saves stay inputs.
     // Old saves keep their inward front until explicitly flipped; no automatic controller/layout migration.
     public boolean displayOutward;
     public int hologramView = 3; // SOUTH for legacy floor/ceiling projectors; wall view is derived.
@@ -146,7 +149,7 @@ public final class Part {
         t.putString("resourceTransferFault",resourceTransferFault);
         t.putString("itemTransferFault",itemTransferFault);
         t.putBoolean("resourceEscrow",ResourceTransferSafety.blocked(this)||ItemTransferSafety.blocked(this)||!pendingItem.isEmpty()||!pendingFluid.isEmpty()||energyCredits()>0);
-        t.putBoolean("statementsAll",statementsAll);t.putInt("signalStrength",signalStrength);
+        t.putBoolean("statementsAll",statementsAll);t.putInt("signalStrength",signalStrength);t.putBoolean("redstoneOutput",redstoneOutput);t.putBoolean("statementsFalse",statementsFalse);t.putInt("receiverMode",receiverMode);
         ListTag statementTags=new ListTag();for(var statement:statements){CompoundTag s=new CompoundTag();s.putString("id",statement.id().toString());s.putString("reader",statement.reader());s.putString("key",statement.key());s.putString("operator",statement.operator());s.putDouble("threshold",statement.threshold());statementTags.add(s);}t.put("statements",statementTags);
         t.putString("label",label); t.putString("filter",filter); t.putString("selected",selected); t.putString("metric",metric); t.putString("mode",mode);
         t.putString("comparison",comparison); t.putDouble("threshold",threshold); t.putInt("index",index); t.putInt("priority",priority); t.putInt("signal",signal);
@@ -190,7 +193,7 @@ public final class Part {
         p.inputFilter=DisplayElements.clean(t.getString("inputFilter").orElse(""),256);p.outputFilter=DisplayElements.clean(t.getString("outputFilter").orElse(""),256);
         p.inputFilterMode=TransferFilters.mode(t.getString("inputFilterMode").orElse(""));p.outputFilterMode=TransferFilters.mode(t.getString("outputFilterMode").orElse(""));
         p.resourceEscrow=!t.contains("pendingEnergy")&&t.getBoolean("resourceEscrow").orElse(false);
-        p.statementsAll=!t.contains("statementsAll")||t.getBoolean("statementsAll").orElse(false);p.signalStrength=t.contains("signalStrength")?Math.clamp(t.getInt("signalStrength").orElse(0),0,15):15;
+        p.statementsFalse=t.getBoolean("statementsFalse").orElse(false);p.receiverMode=Math.max(0,Math.min(3,t.getInt("receiverMode").orElse(0)));p.redstoneOutput=t.getBoolean("redstoneOutput").orElse(false);p.statementsAll=!t.contains("statementsAll")||t.getBoolean("statementsAll").orElse(false);p.signalStrength=t.contains("signalStrength")?Math.clamp(t.getInt("signalStrength").orElse(0),0,15):15;
         ListTag statementTags=t.getList("statements").orElseGet(ListTag::new);for(int i=0;i<Math.min(statementTags.size(),net.foundations.pl4.core.SignalRules.MAX_STATEMENTS);i++){CompoundTag s=statementTags.getCompound(i).orElseGet(CompoundTag::new);try{var statement=new net.foundations.pl4.core.SignalRules.Statement(UUID.fromString(s.getString("id").orElse("")),s.getString("reader").orElse(""),s.getString("key").orElse(""),s.getString("operator").orElse(""),s.getDouble("threshold").orElse(0.0));if(p.statements.stream().noneMatch(old->old.id().equals(statement.id())))p.statements.add(statement);}catch(IllegalArgumentException ignored){}}
         p.label=t.getString("label").orElse(""); p.filter=t.getString("filter").orElse(""); p.selected=t.getString("selected").orElse(""); p.metric=t.getString("metric").orElse(""); p.mode=t.getString("mode").orElse("");
         p.comparison=t.getString("comparison").orElse(""); p.threshold=t.getDouble("threshold").orElse(0.0); p.index=t.getInt("index").orElse(0); p.priority=t.getInt("priority").orElse(0); p.signal=t.getInt("signal").orElse(0);
