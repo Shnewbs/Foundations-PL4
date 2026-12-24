@@ -343,7 +343,7 @@ World, entity and network information.
 
 ### INFO READER
 
-The current sampler covers selected numeric properties such as position, redstone, time/weather, hardness, growth and selected machine/entity values. Supported rows depend on the target. Not every mod property has a provider.
+On a CUSTOM display, right-click an item picture or grid with an empty hand to take that stack, or while holding items to store them. Sneak-use opens settings instead. The current sampler covers selected numeric properties such as position, redstone, time/weather, hardness, growth and selected machine/entity values. Supported rows depend on the target. Not every mod property has a provider.
 
 ### NETWORK READER
 

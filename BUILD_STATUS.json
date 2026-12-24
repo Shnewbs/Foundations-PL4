@@ -11,7 +11,7 @@
     "native build",
     "native GameTests"
   ],
-  "expected_native_tests": 209,
+  "expected_native_tests": 210,
   "further_api_testing_required": true,
   "installed_optional_provider_acceptance": "PENDING_FOR_THIS_CANDIDATE",
   "client_visual_acceptance": "PARTIAL: development client, Vulkan, GUI scale 2 (2026-12-24): world/cable/node/reader/display/hammer rendering and hammer, guide, wireless storage, reader and display editor screens",

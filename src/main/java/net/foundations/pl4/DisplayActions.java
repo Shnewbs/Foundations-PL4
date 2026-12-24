@@ -32,11 +32,25 @@ final class DisplayActions {
         for(int i=p.elements.size()-1;i>=0;i--){var e=p.elements.get(i).spec();
             if(e.page()!=p.displayPage||e.options().hidden()||!e.bounds().contains(u,v))continue;
             // Frontmost visible element owns the hit, even if it has no action.
-            int page=e.options().actionPage();if(page<0)return false;
+            int page=e.options().actionPage();if(page<0)return items(player,p,e,u,v);
             var s=p.displaySettings();DisplayNetworks.applyLayout(host,p,new Part.DisplaySettings(s.label(),s.selected(),s.metric(),s.color(),s.elements(),s.displayMode(),page,s.layoutWidth(),s.layoutHeight(),s.pageNames()),DisplayNetworks.nextLayoutRevision(p));
             return true;
         }
         return false;
+    }
+    /** PL2 storage screens: an empty hand takes the clicked stack, a held stack is put into the network. */
+    private static boolean items(ServerPlayer player,Part p,DisplayElements.Spec e,double u,double v){
+        if(e.type()!=DisplayElements.Type.INVENTORY&&e.type()!=DisplayElements.Type.ITEM||!e.asset().trim().isEmpty())return false;
+        Part reader=DisplayNetworks.source(p,e.reader());if(reader==null||reader.kind!=Kind.INVENTORY_READER)return false;
+        var rows=e.reader().trim().isEmpty()?p.rows:p.sourceRows.getOrDefault(e.reader(),java.util.List.of());
+        var wanted=net.minecraft.world.item.ItemStack.EMPTY;
+        for(var draw:DisplayElements.plan(e,rows).draws())if(draw instanceof DisplayElements.Icon icon&&icon.rect().contains(u,v)){wanted=rows.get(icon.sample()).item();break;}
+        var held=player.getMainHandItem();
+        // A single-item picture accepts only that item; the grid accepts anything the network does.
+        if(held.isEmpty()?wanted.isEmpty():e.type()==DisplayElements.Type.ITEM&&(wanted.isEmpty()||held.getItem()!=wanted.getItem()))return false;
+        var binding=WirelessStorage.displayBinding(player,reader);if(binding==null)return false;
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(WirelessStorage.displayClick(player,binding,held,wanted)));
+        return true;
     }
     private static double dot(double x,double y,double z,DisplayFacing.Vector v){return x*v.x()+y*v.y()+z*v.z();}
     private DisplayActions(){}

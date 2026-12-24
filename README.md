@@ -3,7 +3,7 @@
 Standalone NeoForge alpha port. Requires NeoForge 26.4.1.5-beta or newer for 26.4.1, and Java 25.
 
 Build and test with `bash gradlew build runGameTestServer`. The release workflow runs
-the offline regressions and all 209 registered native tests before publishing the
+the offline regressions and all 210 registered native tests before publishing the
 target-specific JAR, source JAR, source ZIP and checksums from the exact tag.
 
 Use only the JAR for this exact Minecraft version, on both client and server. Back up
