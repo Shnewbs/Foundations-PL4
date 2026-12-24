@@ -28,7 +28,7 @@ With a Java 17 build JDK and JAVA_HOME_8_X64 pointing to Java 8:
 Run native acceptance only in a clean disposable checkout, not a production server.
 The complete original 191 scenarios are retained, with three additional tests for
 native sapphire attachment, malformed optional JSON fields, and actual Minecraft
-ItemStack entity-transceiver interaction. Publication requires all **194 scenarios**,
+ItemStack entity-transceiver interaction. Publication requires all **202 scenarios**,
 production-rule suites, exact resources, reobfuscation and Java 8 archive checks.
 `java8-summary.json` in the release is the actual test result, not a pre-build status claim.
 
