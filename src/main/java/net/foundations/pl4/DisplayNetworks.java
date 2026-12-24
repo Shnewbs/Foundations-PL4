@@ -187,6 +187,11 @@ public final class DisplayNetworks {
         var exact=readers.stream().filter(r->r.part().identity.toString().equals(selector)).findFirst();if(exact.isPresent())return exact.get();
         var named=readers.stream().filter(r->r.part().label.equals(selector)).limit(2).toList();return named.size()==1?named.getFirst():null;
     }
+    /** The unique reader feeding an element of this canvas root, or null. */
+    static Part source(Part root,String selector){
+        for(var canvas:canvases)if(canvas.root.part()==root){var ref=reader(canvas.readers,selector.trim().isEmpty()?root.selected:selector);return ref==null?null:ref.part();}
+        return null;
+    }
     public static List<Part.Row> preview(HostEntity host,Part part,String selector){
         if(host.getLevel() instanceof ServerLevel level)NetworkEngine.ensureCurrent(level.getServer());
         if(!currentTile(host,part))return List.of();
