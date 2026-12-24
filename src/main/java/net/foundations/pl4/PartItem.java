@@ -54,7 +54,7 @@ public final class PartItem extends Item {
         Part candidate=placementPart(c,face,outward,extend);
         if(attachToReader&&!HostBlock.canAdd(host,candidate))return InteractionResult.FAIL;
         if(!extend&&(host==null||!HostBlock.canAdd(host,candidate))) {
-            pos=pos.relative(placementDirection);face=placementDirection.getOpposite();outward=false;
+            if(host!=null||!l.getBlockState(pos).canBeReplaced())pos=pos.relative(placementDirection);face=placementDirection.getOpposite();outward=false;
             if(!l.hasChunkAt(pos))return InteractionResult.FAIL;
             host=l.getBlockEntity(pos) instanceof HostEntity h?h:null;
             candidate=placementPart(c,face,outward,extend);

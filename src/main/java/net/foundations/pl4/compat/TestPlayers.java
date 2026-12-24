@@ -10,6 +10,9 @@ public final class TestPlayers {
     private TestPlayers() {}
     public static ServerPlayer get(ServerLevel level, GameProfile identity) {
         // Do not add fixture players to the real player list or impersonate a connected user.
-        return new ServerPlayer(level.getServer(),level,identity,ClientInformation.createDefault());
+        return new ServerPlayer(level.getServer(),level,identity,ClientInformation.createDefault()){
+            // No client connection exists to receive messages.
+            @Override public void displayClientMessage(net.minecraft.network.chat.Component message,boolean overlay){}
+        };
     }
 }
