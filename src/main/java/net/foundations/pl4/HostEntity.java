@@ -102,7 +102,7 @@ public final class HostEntity extends TileEntity {
         lastCableSync=cable!=null&&cable.kind.cable()?new CableSync(cable,cable.status,cable.signal,List.copyOf(cable.rows)):null;
     }
     public int output(Direction side){
-        return parts.values().stream().filter(p->p.kind==Kind.SIGNALLER||p.kind==Kind.REDSTONE_RECEIVER||p.kind==Kind.CLOCK).mapToInt(p->p.signal).max().orElse(0);
+        return parts.values().stream().filter(p->(p.kind==Kind.SIGNALLER||p.kind==Kind.REDSTONE_RECEIVER||p.kind==Kind.CLOCK||p.kind==Kind.REDSTONE_NODE&&p.redstoneOutput&&side==p.face.getOpposite())&&!NetworkEngine.samplingOwn(p)).mapToInt(p->p.signal).max().orElse(0);
     }
     protected void saveAdditional(CompoundNBT t,Object r){super.save(t);write(t,r,false);}
     private void write(CompoundNBT t,Object r,boolean sync){

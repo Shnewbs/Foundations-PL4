@@ -25,6 +25,9 @@ public final class Part {
     public final List<net.foundations.pl4.core.SignalRules.Statement> statements=new ArrayList<>();
     public boolean statementsAll=true;
     public int signalStrength=15;
+    public boolean statementsFalse; // Signaller: match statements that are false.
+    public int receiverMode; // Redstone Receiver: SignalRules.emitters.
+    public boolean redstoneOutput; // Redstone Node direction; old saves stay inputs.
     // Old saves keep their inward front until explicitly flipped; no automatic controller/layout migration.
     public boolean displayOutward;
     public int hologramView = 3; // SOUTH for legacy floor/ceiling projectors; wall view is derived.
@@ -150,7 +153,7 @@ public final class Part {
         t.putString("resourceTransferFault",resourceTransferFault);
         t.putString("itemTransferFault",itemTransferFault);
         t.putBoolean("resourceEscrow",ResourceTransferSafety.blocked(this)||ItemTransferSafety.blocked(this)||!pendingItem.isEmpty()||!pendingFluid.isEmpty()||energyCredits()>0);
-        t.putBoolean("statementsAll",statementsAll);t.putInt("signalStrength",signalStrength);
+        t.putBoolean("statementsAll",statementsAll);t.putInt("signalStrength",signalStrength);t.putBoolean("redstoneOutput",redstoneOutput);t.putBoolean("statementsFalse",statementsFalse);t.putInt("receiverMode",receiverMode);
         ListNBT statementTags=new ListNBT();for(var statement:statements){CompoundNBT s=new CompoundNBT();s.putString("id",statement.id().toString());s.putString("reader",statement.reader());s.putString("key",statement.key());s.putString("operator",statement.operator());s.putDouble("threshold",statement.threshold());statementTags.add(s);}t.put("statements",statementTags);
         t.putString("label",label); t.putString("filter",filter); t.putString("selected",selected); t.putString("metric",metric); t.putString("mode",mode);
         t.putString("comparison",comparison); t.putDouble("threshold",threshold); t.putInt("index",index); t.putInt("priority",priority); t.putInt("signal",signal);
@@ -194,7 +197,7 @@ public final class Part {
         p.inputFilter=DisplayElements.clean(t.getString("inputFilter"),256);p.outputFilter=DisplayElements.clean(t.getString("outputFilter"),256);
         p.inputFilterMode=TransferFilters.mode(t.getString("inputFilterMode"));p.outputFilterMode=TransferFilters.mode(t.getString("outputFilterMode"));
         p.resourceEscrow=!t.contains("pendingEnergy")&&t.getBoolean("resourceEscrow");
-        p.statementsAll=!t.contains("statementsAll")||t.getBoolean("statementsAll");p.signalStrength=t.contains("signalStrength")?net.foundations.pl4.compat.PortMath.clamp(t.getInt("signalStrength"),0,15):15;
+        p.statementsFalse=t.getBoolean("statementsFalse");p.receiverMode=Math.max(0,Math.min(3,t.getInt("receiverMode")));p.redstoneOutput=t.getBoolean("redstoneOutput");p.statementsAll=!t.contains("statementsAll")||t.getBoolean("statementsAll");p.signalStrength=t.contains("signalStrength")?net.foundations.pl4.compat.PortMath.clamp(t.getInt("signalStrength"),0,15):15;
         ListNBT statementTags=t.getList("statements",net.minecraftforge.common.util.Constants.NBT.TAG_COMPOUND);for(int i=0;i<Math.min(statementTags.size(),net.foundations.pl4.core.SignalRules.MAX_STATEMENTS);i++){CompoundNBT s=statementTags.getCompound(i);try{var statement=new net.foundations.pl4.core.SignalRules.Statement(UUID.fromString(s.getString("id")),s.getString("reader"),s.getString("key"),s.getString("operator"),s.getDouble("threshold"));if(p.statements.stream().noneMatch(old->old.id().equals(statement.id())))p.statements.add(statement);}catch(IllegalArgumentException ignored){}}
         p.label=t.getString("label"); p.filter=t.getString("filter"); p.selected=t.getString("selected"); p.metric=t.getString("metric"); p.mode=t.getString("mode");
         p.comparison=t.getString("comparison"); p.threshold=t.getDouble("threshold"); p.index=t.getInt("index"); p.priority=t.getInt("priority"); p.signal=t.getInt("signal");
