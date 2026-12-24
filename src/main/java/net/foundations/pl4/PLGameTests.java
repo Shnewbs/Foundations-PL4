@@ -356,4 +356,30 @@ public final class PLGameTests {
         h.assertTrue(h.getLevel().getBlockEntity(at) instanceof HostEntity,"Replaceable plants must be replaced like any vanilla placement");
         h.assertTrue(h.getLevel().isEmptyBlock(at.above()),"Nothing may be placed above the clicked plant");h.succeed();
     }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=200)
+    public static void redstoneReceiverModesJudgeEachEmitter(GameTestHelper h){
+        HostEntity one=host(h,new BlockPos(2,1,1),Kind.REDSTONE_EMITTER,Direction.WEST),two=host(h,new BlockPos(2,1,5),Kind.REDSTONE_EMITTER,Direction.WEST);
+        h.setBlock(new BlockPos(1,1,1),Blocks.REDSTONE_BLOCK);
+        int[][] expected={{15,15,0,0},{15,0,15,0},{0,15,0,15}};Part[] receivers=new Part[4];
+        for(int mode=0;mode<4;mode++){
+            Part receiver=host(h,new BlockPos(6,1,1+mode*2),Kind.REDSTONE_RECEIVER,Direction.DOWN).parts.get(Direction.DOWN.ordinal());receiver.receiverMode=mode;receivers[mode]=receiver;
+            for(HostEntity emitter:List.of(one,two))receiver.links.add(new Part.Link(h.getLevel().dimension().identifier().toString(),emitter.getBlockPos(),Direction.WEST,null,emitter.parts.get(Direction.WEST.ordinal()).identity));
+        }
+        NetworkEngine.invalidate(h.getLevel());
+        for(int step=0;step<3;step++){int row=step;h.runAtTickTime(45+step*45,()->{
+            for(int mode=0;mode<4;mode++)h.assertTrue(receivers[mode].signal==expected[row][mode],"Receiver mode "+mode+" is wrong in step "+row+": "+receivers[mode].signal);
+            if(row==0)h.setBlock(new BlockPos(1,1,5),Blocks.REDSTONE_BLOCK);
+            if(row==1){h.setBlock(new BlockPos(1,1,1),Blocks.AIR);h.setBlock(new BlockPos(1,1,5),Blocks.AIR);}
+            if(row==2)h.succeed();
+        });}
+    }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void signallerFalseModesIgnoreMissingData(GameTestHelper h){
+        var low=new net.foundations.pl4.core.SignalRules.Statement(UUID.randomUUID(),"","a",">",5);var high=new net.foundations.pl4.core.SignalRules.Statement(UUID.randomUUID(),"","b",">",5);
+        var both=List.of(low,high);
+        h.assertTrue(net.foundations.pl4.core.SignalRules.signal(both,false,true,9,s->s==low?1.0:8.0)==9,"ANY false matches one failed condition");
+        h.assertTrue(net.foundations.pl4.core.SignalRules.signal(both,true,true,9,s->s==low?1.0:8.0)==0,"ALL false needs every condition to fail");
+        h.assertTrue(net.foundations.pl4.core.SignalRules.signal(both,true,true,9,s->1.0)==9,"ALL false matches when every condition fails");
+        h.assertTrue(net.foundations.pl4.core.SignalRules.signal(both,false,true,9,s->null)==0,"Missing data is not a false condition");h.succeed();
+    }
 }

@@ -38,7 +38,7 @@ final class SignallerLogic {
             Double value=reader==null?null:metric(reader,p.metric);
             return SignalRules.compare(value,p.threshold,p.comparison)?p.signalStrength:0;
         }
-        return SignalRules.signal(p.statements,p.statementsAll,p.signalStrength,s->value(readers,s));
+        return SignalRules.signal(p.statements,p.statementsAll,p.statementsFalse,p.signalStrength,s->value(readers,s));
     }
     private SignallerLogic(){}
 }

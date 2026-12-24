@@ -81,12 +81,13 @@ public final class ToolItem extends Item {
             if(mode==Mode.GUIDE){CompoundTag tag=new CompoundTag();tag.putBoolean("guide",true);PacketDistributor.sendToPlayer(sp,new PLPackets.Open(BlockPos.ZERO,-1,tag));}
             else if(mode==Mode.STORAGE)WirelessStorage.open(sp,hand);
             else if(mode==Mode.MONITOR){
-                Part.Link link=link(stack);
+                Part.Link link=link(stack);boolean opened=false;
                 if(link!=null&&NetworkEngine.loaded(sp.level().getServer(),link)){
                     var world=NetworkEngine.level(sp.level().getServer(),link);
                     if(world.getBlockEntity(link.pos()) instanceof HostEntity host&&host.canEdit(player)){
-                        Part target=host.parts.values().stream().filter(p->p.identity.equals(link.part())).findFirst().orElse(null);if(target!=null)PLPackets.open(sp,host,target);
+                        Part target=host.parts.values().stream().filter(p->p.identity.equals(link.part())).findFirst().orElse(null);if(target!=null){PLPackets.open(sp,host,target);opened=true;}
                     }
+                    if(!opened)sp.sendOverlayMessage(Component.literal("No PL4 part at the linked target, or no permission"));
                 }else sp.sendOverlayMessage(Component.literal("Linked target is not loaded"));
             }
         }

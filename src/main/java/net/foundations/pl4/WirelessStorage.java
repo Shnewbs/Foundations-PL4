@@ -75,12 +75,12 @@ public final class WirelessStorage {
     }
     static void request(ServerPlayer player,PLPackets.StorageRequest packet){
         Session session=SESSIONS.get(player);
-        if(session==null||!session.token().equals(packet.token())||player.tickCount-session.opened()>1200)return;
+        if(session==null||!session.token().equals(packet.token())||player.tickCount-session.opened()>1200){sendClosed(player,"Session expired. Reopen Wireless Storage.");return;}
         Rate rate=RATES.get(player);if(rate!=null&&rate.tick()==player.tickCount&&rate.count()>=4)return;
         RATES.put(player,new Rate(player.tickCount,rate!=null&&rate.tick()==player.tickCount?rate.count()+1:1));
         SESSIONS.remove(player);
         ItemStack held=player.getItemInHand(session.hand());
-        if(held!=session.tool()||!held.is(FoundationsPL4.item("wirelessstorage"))||!Objects.equals(ToolItem.link(held),session.binding()))return;
+        if(held!=session.tool()||!held.is(FoundationsPL4.item("wirelessstorage"))||!Objects.equals(ToolItem.link(held),session.binding())){sendClosed(player,"The bound tool was moved or changed. Reopen Wireless Storage.");return;}
         List<Target> targets=resolve(player,session.binding());if(targets==null){sendClosed(player,"Target unavailable or permission changed.");return;}
         try{
         int page=session.page();String status="",query=session.query(),sort=session.sort();

@@ -173,6 +173,8 @@ public final class PLPackets {
                 }
                 case "statement_remove" -> {if(p.kind!=Kind.SIGNALLER)return;UUID id=UUID.fromString(v);p.statements.removeIf(s->s.id().equals(id));}
                 case "statements_all" -> {if(p.kind!=Kind.SIGNALLER||!Set.of("true","false").contains(v))return;p.statementsAll=Boolean.parseBoolean(v);}
+                case "statements_mode" -> {int n=Integer.parseInt(v);if(p.kind!=Kind.SIGNALLER||n<0||n>3)return;p.statementsAll=n%2==0;p.statementsFalse=n>=2;}
+                case "receiver_mode" -> {int n=Integer.parseInt(v);if(p.kind!=Kind.REDSTONE_RECEIVER||n<0||n>3)return;p.receiverMode=n;}
                 case "redstone_output" -> {if(p.kind!=Kind.REDSTONE_NODE||!Set.of("true","false").contains(v))return;p.redstoneOutput=Boolean.parseBoolean(v);p.signal=0;NetworkEngine.signalChanged(h.getLevel(),h.getBlockPos());}
                 case "signal_strength" -> {if(p.kind!=Kind.SIGNALLER)return;int n=Integer.parseInt(v);if(n<0||n>15)return;p.signalStrength=n;}
                 case "filter" -> {if((p.kind==Kind.NODE||p.kind==Kind.TRANSFER_NODE)&&!p.routeEditable())return;p.filter=clean(v,256);}

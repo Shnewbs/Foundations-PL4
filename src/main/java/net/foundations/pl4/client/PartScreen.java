@@ -110,7 +110,7 @@ public final class PartScreen extends Screen {
             button(part.comparison,x+98,y,45,b->{String[] ops={">=",">","<","<=","=","!="};send("comparison",next(ops,part.comparison));b.setMessage(Component.literal(next(ops,part.comparison)));});y+=28;
             if(part.kind==Kind.SIGNALLER){
                 field("signal_strength","Output strength",Integer.toString(part.signalStrength),x,y,90);y+=28;
-                button(part.statementsAll?"Match ALL":"Match ANY",left+12,y,132,b->{send("statements_all",Boolean.toString(!part.statementsAll));b.setMessage(Component.literal(part.statementsAll?"Match ANY":"Match ALL"));});y+=28;
+                button(STATEMENT_MODES[(part.statementsAll?0:1)+(part.statementsFalse?2:0)],left+12,y,132,b->{int next=((part.statementsAll?0:1)+(part.statementsFalse?2:0)+1)%4;send("statements_mode",Integer.toString(next));b.setMessage(Component.literal(STATEMENT_MODES[next]));});y+=28;
                 button("Add statement from fields",left+12,y,188,b->{
                     try{var json=new com.google.gson.JsonObject();json.addProperty("reader",fields.get("selected").getValue());json.addProperty("key",fields.get("metric").getValue());json.addProperty("operator",part.comparison);json.addProperty("threshold",Double.parseDouble(fields.get("threshold").getValue()));send("statement_add",json.toString());}catch(IllegalArgumentException invalid){displayError="Enter a finite threshold.";}
                 }).active=editable&&part.statements.size()<net.foundations.pl4.core.SignalRules.MAX_STATEMENTS;y+=28;
@@ -140,6 +140,7 @@ public final class PartScreen extends Screen {
                 fields.get("energy_voltage").setEditable(editable&&part.energyRouteEditable());
                 fields.get("energy_voltage").setTooltip(Tooltip.create(Component.literal("EU insertion voltage; maximum accepted voltage from a pushing EU source. Set to match the source tier.")));
             }else if(part.kind==Kind.ARRAY||part.kind==Kind.ENTITY_NODE||part.kind.receiver()){
+                if(part.kind==Kind.REDSTONE_RECEIVER){button(RECEIVER_MODES[part.receiverMode],left+12,y,188,b->{int next=(part.receiverMode+1)%4;send("receiver_mode",Integer.toString(next));b.setMessage(Component.literal(RECEIVER_MODES[next]));});y+=28;}
                 button("Add held Transceiver link",left+12,y,188,b->send("link_held",""));y+=28;
                 if(part.kind.receiver()||part.kind==Kind.ENTITY_NODE){
                     field("link_query","Find emitter / entity",part.targetQuery,x,y,fw);y+=28;
@@ -158,6 +159,8 @@ public final class PartScreen extends Screen {
         }
         layoutContent();
     }
+    private static final String[] STATEMENT_MODES={"Match ALL true","Match ANY true","Match ALL false","Match ANY false"};
+    private static final String[] RECEIVER_MODES={"Emit if ANY emitter is on","Emit if ANY emitter is off","Emit if ALL emitters are on","Emit if ALL emitters are off"};
     private int contentHeight(){return contentWidgets.values().stream().mapToInt(Integer::intValue).max().orElse(top+52)+20-(top+52);}
     private int settingsViewport(){return Math.max(1,h-90);}
     private void layoutContent(){int bottom=contentWidgets.values().stream().mapToInt(Integer::intValue).max().orElse(top+52)+20;contentScroll=Math.clamp(contentScroll,0,Math.max(0,bottom-(top+h-38)));contentWidgets.forEach((widget,y)->{widget.setY(y-contentScroll);widget.setVisible(widget.getY()>=top+52&&widget.getY()+20<=top+h-35);});}
