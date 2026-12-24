@@ -31,7 +31,7 @@ public final class ToolItem extends Item {
             if(!host.canEdit(player)||!level.mayInteract(player,pos))return InteractionResult.FAIL;
             if(player.isShiftKeyDown()){
                 host.parts.remove(part.slot());Block.popResource(level,pos,PartItem.savedStack(part,level.registryAccess()));
-                if(host.parts.isEmpty())level.removeBlock(pos,false);else host.changed();
+                if(host.parts.isEmpty())level.removeBlock(pos,false);else {host.changed();if(part.signal>0)NetworkEngine.signalChanged(level,pos);}
             }else if(part.kind.cable()) {
                 Direction side=host.cableDirection(new BlockHitResult(c.getClickLocation(),c.getClickedFace(),pos,false));
                 part.blockedFaces=net.foundations.pl4.core.ConnectionRules.toggle(part.blockedFaces,side.ordinal());
@@ -73,7 +73,7 @@ public final class ToolItem extends Item {
     }
     @Override public InteractionResult interactLivingEntity(ItemStack stack,Player player,LivingEntity entity,InteractionHand hand){
         if(mode!=Mode.ENTITY_LINK)return InteractionResult.PASS;
-        if(!player.level().isClientSide()){save(stack,new Part.Link(entity.level().dimension().identifier().toString(),entity.blockPosition(),Direction.UP,entity.getUUID(),null));player.sendOverlayMessage(Component.literal("Linked "+entity.getName().getString()));}return InteractionResult.SUCCESS;
+        if(!player.level().isClientSide()){save(player.getItemInHand(hand),new Part.Link(entity.level().dimension().identifier().toString(),entity.blockPosition(),Direction.UP,entity.getUUID(),null));player.sendOverlayMessage(Component.literal("Linked "+entity.getName().getString()));}return InteractionResult.SUCCESS;
     }
     @Override public InteractionResult use(Level l,Player player,InteractionHand hand){
         ItemStack stack=player.getItemInHand(hand);
@@ -81,12 +81,13 @@ public final class ToolItem extends Item {
             if(mode==Mode.GUIDE){CompoundTag tag=new CompoundTag();tag.putBoolean("guide",true);PacketDistributor.sendToPlayer(sp,new PLPackets.Open(BlockPos.ZERO,-1,tag));}
             else if(mode==Mode.STORAGE)WirelessStorage.open(sp,hand);
             else if(mode==Mode.MONITOR){
-                Part.Link link=link(stack);
+                Part.Link link=link(stack);boolean opened=false;
                 if(link!=null&&NetworkEngine.loaded(sp.level().getServer(),link)){
                     var world=NetworkEngine.level(sp.level().getServer(),link);
                     if(world.getBlockEntity(link.pos()) instanceof HostEntity host&&host.canEdit(player)){
-                        Part target=host.parts.values().stream().filter(p->p.identity.equals(link.part())).findFirst().orElse(null);if(target!=null)PLPackets.open(sp,host,target);
+                        Part target=host.parts.values().stream().filter(p->p.identity.equals(link.part())).findFirst().orElse(null);if(target!=null){PLPackets.open(sp,host,target);opened=true;}
                     }
+                    if(!opened)sp.sendOverlayMessage(Component.literal("No PL4 part at the linked target, or no permission"));
                 }else sp.sendOverlayMessage(Component.literal("Linked target is not loaded"));
             }
         }

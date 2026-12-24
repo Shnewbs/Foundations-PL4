@@ -16,8 +16,13 @@ public final class VisualSamples {
     private record Key(Object type,Object patch) {}
     private static final class Sum {ItemStack item=ItemStack.EMPTY;FluidStack fluid=FluidStack.EMPTY;double value,capacity;}
     private final Map<Key,Sum> sums=new LinkedHashMap<>();
-    public void item(ItemStack stack){
+    /** The picture players see: contents of containers are never part of it, so clicks must be matched the same way. */
+    static ItemStack picture(ItemStack stack){
         ItemStack picture=stack.copyWithCount(1);picture.remove(DataComponents.CONTAINER);picture.remove(DataComponents.BLOCK_ENTITY_DATA);
+        return picture;
+    }
+    public void item(ItemStack stack){
+        ItemStack picture=picture(stack);
         Key key=new Key(picture.getItem(),picture.getComponentsPatch());Sum sum=sums.computeIfAbsent(key,k->{Sum s=new Sum();s.item=picture;return s;});sum.value+=stack.getCount();
     }
     public void fluid(FluidStack stack,int capacity){
