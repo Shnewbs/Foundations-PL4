@@ -34,12 +34,12 @@ jobs:
           git rev-parse HEAD > verification-logs/SOURCE_COMMIT.txt
           test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
           sha256sum verification-logs/source-at-build.zip > verification-logs/SOURCE_ARCHIVE_SHA256SUMS.txt
-      - name: Compile, reobfuscate and run all 191 actual GameTests
+      - name: Compile, reobfuscate and run all 199 actual GameTests
         shell: bash
         run: |
           set -euo pipefail
           bash gradlew --no-daemon --console=plain clean build runGameTestServer 2>&1 | tee verification-logs/native.log
-          grep -F 'All 191 required tests passed' verification-logs/native.log
+          grep -F 'All 199 required tests passed' verification-logs/native.log
       - name: Hash native log and exact production artifacts
         shell: bash
         run: |

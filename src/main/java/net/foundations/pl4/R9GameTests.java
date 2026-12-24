@@ -307,4 +307,29 @@ public final class R9GameTests {
         h.assertTrue(!DisplayActions.activate(user,host,p)&&p.displayPage==0,"Foreign owner cannot change displayed page");h.succeed();
     }
 
+    @GameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=100)
+    public static void displayClicksMoveNetworkItems(GameTestHelper h){
+        var host=display(h,3,Kind.DISPLAY);var p=part(host);p.displayMode=DisplayElements.Mode.CUSTOM;
+        Part reader=new Part(Kind.INVENTORY_READER,Direction.SOUTH,owner(h)),cable=new Part(Kind.DATA_CABLE,Direction.DOWN,owner(h));host.parts.put(reader.slot(),reader);host.parts.put(cable.slot(),cable);
+        BlockPos at=new BlockPos(2,2,2);h.setBlock(at,FoundationsPL4.HOST.get());HostEntity nodes=(HostEntity)h.getLevel().getBlockEntity(h.absolutePos(at));
+        Part node=new Part(Kind.NODE,Direction.WEST,owner(h)),wire=new Part(Kind.DATA_CABLE,Direction.DOWN,owner(h));nodes.parts.put(node.slot(),node);nodes.parts.put(wire.slot(),wire);
+        BlockPos box=new BlockPos(1,2,2);h.setBlock(box,net.minecraft.world.level.block.Blocks.CHEST);net.minecraft.world.level.block.entity.ChestBlockEntity chest=(net.minecraft.world.level.block.entity.ChestBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(box));chest.setItem(0,new ItemStack(Items.DIAMOND,17));
+        p.elements.add(new Part.Element(spec(DisplayElements.Type.INVENTORY).bounds(new DisplayElements.Rect(108,44,32,40))));
+        host.changed();nodes.changed();
+        h.runAtTickTime(45,()->{
+            var user=player(h,host,true);var pos=host.getBlockPos();user.setPos(pos.getX()+.5,pos.getY()+.5-user.getEyeHeight(),pos.getZ()+3);user.setYRot(180);user.setXRot(0);
+            user.getInventory().clearContent();
+            h.assertTrue(p.rows.stream().anyMatch(row->row.hasItem()),"The display must show the chest contents: "+p.status);
+            h.assertTrue(DisplayActions.activate(user,host,p)&&chest.getItem(0).isEmpty(),"An empty hand takes the clicked stack");
+            int taken=0;for(int i=0;i<36;i++)if(user.getInventory().getItem(i).getItem()==Items.DIAMOND)taken+=user.getInventory().getItem(i).getCount();
+            h.assertTrue(taken==17,"Every withdrawn item reaches the player: "+taken);
+            user.getInventory().clearContent();chest.setItem(0,new ItemStack(Items.CHEST,3));WirelessStorage.displayClick(user,WirelessStorage.displayBinding(user,reader),ItemStack.EMPTY,VisualSamples.picture(new ItemStack(Items.CHEST)));
+            h.assertTrue(chest.getItem(0).isEmpty(),"Container items match their contents-free picture");
+            user.getInventory().clearContent();user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.EMERALD,9));
+            h.assertTrue(DisplayActions.activate(user,host,p)&&user.getMainHandItem().isEmpty()&&chest.getItem(0).getItem()==Items.EMERALD&&chest.getItem(0).getCount()==9,"A held stack goes into storage");
+            node.items=false;user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.DIAMOND,5));DisplayActions.activate(user,host,p);
+            h.assertTrue(user.getMainHandItem().getCount()==5,"Nodes with items switched off accept nothing");
+            node.owner=UUID.randomUUID();h.assertTrue(!DisplayActions.activate(user,host,p)&&user.getMainHandItem().getCount()==5,"Foreign Nodes are never used");h.succeed();
+        });
+    }
 }
