@@ -23,8 +23,10 @@ jobs:
   release:
     needs: policy-audit
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mc26.4.1-v')
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
     permissions:
       contents: write
     steps:
@@ -45,7 +47,7 @@ jobs:
       - name: Run actual 26.4.1 native GameTests and count verification
         shell: pwsh
         run: |
-          .\gradlew.bat --no-daemon --console=plain clean build runGameTestServer 2>&1 | Tee-Object -FilePath native-26.4.1.log
+          bash gradlew --no-daemon --console=plain clean build runGameTestServer 2>&1 | Tee-Object -FilePath native-26.4.1.log
           if ($LASTEXITCODE -ne 0) { throw "Native build/GameTests failed" }
           python tools/verify_native_port_run.py native-26.4.1.log
           if ($LASTEXITCODE -ne 0) { throw "Native count/evidence mismatch" }
@@ -61,13 +63,14 @@ jobs:
           $tag = "mc26.4.1-v$v"
           $remote = git ls-remote --tags origin "refs/tags/$tag"
           if ($LASTEXITCODE -ne 0 -or -not $remote) { throw "Remote tag missing or unreachable" }
-          git fetch origin "refs/tags/$($tag):refs/tags/$($tag)"
+          git fetch --force origin "refs/tags/$($tag):refs/tags/$($tag)"
           if ($LASTEXITCODE -ne 0) { throw "Tag fetch failed" }
           $tagSha = git rev-parse "$($tag)^{commit}"
           if ($LASTEXITCODE -ne 0 -or $tagSha -ne $env:GITHUB_SHA) { throw "Tag/source mismatch" }
           $response = (gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" 2>&1 | Out-String)
           if ($LASTEXITCODE -eq 0) { throw "Existing release; never overwrite" }
           if ($response -notmatch 'HTTP 404') { throw "Release absence not proven" }
+          exit 0 # The expected 404 above leaves a failing native exit code.
       - name: Publish only NEW exact-source GitHub prerelease
         shell: pwsh
         env:
