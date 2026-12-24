@@ -21,10 +21,10 @@ public final class HammerScreen extends AbstractContainerScreen<HammerMenu> {
         super.extractContents(g,mouseX,mouseY,partial);
     }
     @Override protected void extractLabels(GuiGraphicsExtractor g,int mouseX,int mouseY){
-        g.text(font,title,(imageWidth-font.width(title))/2,6,0x404040,false);
+        g.text(font,title,(imageWidth-font.width(title))/2,6,0xFF404040,false);
         String key=switch(menu.status()){case 1->"working";case 2->"cooldown";case 3->"output_full";case 4->"headroom";case 5->"no_recipe";default->"idle";};
         Component status=Component.translatable("gui.foundations_pl4.hammer."+key);
-        g.text(font,status,(imageWidth-font.width(status))/2,45,menu.status()==4?0x993333:0x404040,false);
+        g.text(font,status,(imageWidth-font.width(status))/2,45,menu.status()==4?0xFF993333:0xFF404040,false);
     }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mouseX,int mouseY,float partial){
         // Native AbstractContainerScreen performs the background pass BEFORE extractBackground/slots.
