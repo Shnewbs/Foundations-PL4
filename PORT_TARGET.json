@@ -4,7 +4,7 @@
   "loader": "Forge",
   "java": 17,
   "baseline": "mc/1.19.2",
-  "required_native_tests": 191,
+  "required_native_tests": 199,
   "release_allowed": false,
   "installed_optional_apis": "PENDING",
   "client_visuals": "PENDING",

@@ -133,13 +133,13 @@ def main():
                     print('Native RCON response: ' + response[:600], flush=True)
                     if re.search(r'unknown|incomplete|not found|unexpected error', response, re.I):
                         raise ValueError('Installed server rejected native test command: ' + response[:600])
-                if 'PL4 NATIVE SUCCESS: All 191 required tests passed' in text:
+                if 'PL4 NATIVE SUCCESS: All 199 required tests passed' in text:
                     break
                 if started and 'PL4 NATIVE FAILURE:' in text:
                     raise ValueError('Native test runner ended without exact pass marker')
                 time.sleep(1)
             else:
-                raise ValueError('Installed server did not complete 191 tests')
+                raise ValueError('Installed server did not complete 199 tests')
             process.stdin.write('stop\n')
             process.stdin.flush()
             process.wait(timeout=90)
@@ -151,7 +151,7 @@ def main():
     if process.returncode or 'Stopping server' not in text:
         raise ValueError('Server did not shut down cleanly')
     summary = {'minecraft': MC, 'forge': FORGE, 'version': status['version'],
-               'native_total': 191, 'native_passed': 191, 'native_failed': 0,
+               'native_total': 199, 'native_passed': 199, 'native_failed': 0,
                'production_runtime_sha256': hashlib.sha256(production.read_bytes()).hexdigest(),
                'scenario_artifact_sha256': hashlib.sha256(artifact.read_bytes()).hexdigest(),
                'production_entries_compared': compared,
@@ -159,7 +159,7 @@ def main():
                'production_release_clearance': False,
                'reason': 'Production-only boot/shutdown is still pending'}
     (OUT / 'installed-1191-summary.json').write_text(json.dumps(summary, indent=2) + '\n')
-    print('PASS 191 native GameTests on installed Forge 42; production packaging remains pending')
+    print('PASS 199 native GameTests on installed Forge 42; production packaging remains pending')
 
 
 if __name__ == '__main__':

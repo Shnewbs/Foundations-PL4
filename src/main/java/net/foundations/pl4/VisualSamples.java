@@ -16,8 +16,13 @@ public final class VisualSamples {
     private record Key(Object type,Object patch) {}
     private static final class Sum {ItemStack item=ItemStack.EMPTY;FluidStack fluid=FluidStack.EMPTY;double value,capacity;}
     private final Map<Key,Sum> sums=new LinkedHashMap<>();
-    public void item(ItemStack stack){
+    /** The picture players see: contents of containers are never part of it, so clicks must be matched the same way. */
+    static ItemStack picture(ItemStack stack){
         ItemStack picture=net.foundations.pl4.compat.PortData.copyWithCount(stack,1);net.foundations.pl4.compat.PortData.remove(picture,DataComponents.CONTAINER);net.foundations.pl4.compat.PortData.remove(picture,DataComponents.BLOCK_ENTITY_DATA);
+        return picture;
+    }
+    public void item(ItemStack stack){
+        ItemStack picture=picture(stack);
         Key key=new Key(picture.getItem(),net.foundations.pl4.compat.PortData.components(picture));Sum sum=sums.computeIfAbsent(key,k->{Sum s=new Sum();s.item=picture;return s;});sum.value+=stack.getCount();
     }
     public void fluid(FluidStack stack,int capacity){
