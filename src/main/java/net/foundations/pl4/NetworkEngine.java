@@ -24,7 +24,8 @@ public final class NetworkEngine {
     private static Map<Part,List<Ref>> cachedStorageNodes=Map.of();
     private static long topologyBuilds;
     private static int cachedMaxNetwork;
-    private record Group(List<Ref> parts,int hostCount,boolean redstone,List<Part.Link> targets,List<Ref> readers,TransferEngine.Plan transfers) {}
+    /** Border parts share or touch a member host without belonging to the group; editing one can join it. */
+    private record Group(List<Ref> parts,List<Ref> border,int hostCount,boolean redstone,List<Part.Link> targets,List<Ref> readers,TransferEngine.Plan transfers) {}
     /** Immutable membership snapshot; live owner, identity, ports and links must still match. */
     private record TopologySnapshot(UUID owner,UUID identity,int blockedFaces,List<Part.Link> links,int hostPartCount) {
         static TopologySnapshot capture(Ref ref){
@@ -127,6 +128,9 @@ public final class NetworkEngine {
         }
         Map<Integer,List<Ref>> groups=new LinkedHashMap<>();
         for(int i=0;i<refs.size();i++)groups.computeIfAbsent(sets.find(i),k->new ArrayList<>()).add(refs.get(i));
+        Map<Level,Map<BlockPos,List<Ref>>> cells=new IdentityHashMap<>();
+        for(Ref r:refs)cells.computeIfAbsent(r.level(),k->new HashMap<>())
+            .computeIfAbsent(r.host.getBlockPos(),k->new ArrayList<>()).add(r);
         List<Group> complete=new ArrayList<>();
         for(List<Ref> group:groups.values()) {
             Set<HostEntity> hosts=Collections.newSetFromMap(new IdentityHashMap<>());group.forEach(r->hosts.add(r.host));
@@ -139,7 +143,18 @@ public final class NetworkEngine {
                 if(r.part.kind==Kind.ARRAY||r.part.kind==Kind.ENTITY_NODE)uniqueTargets.addAll(r.part.links);
             }
             List<Ref> groupReaders=ordered.stream().filter(r->r.part.kind.reader()).toList();
-            complete.add(new Group(List.copyOf(ordered),hosts.size(),ordered.getFirst().part.kind.redstone(),
+            int groupId=sets.find(index.get(group.getFirst().part));
+            Map<Level,Set<BlockPos>> borderCells=new IdentityHashMap<>();List<Ref> border=new ArrayList<>();
+            for(HostEntity host:hosts){
+                var levelCells=cells.get(host.getLevel());
+                for(int side=-1;side<6;side++){
+                    BlockPos cell=side<0?host.getBlockPos():host.getBlockPos().relative(Direction.values()[side]);
+                    if(!borderCells.computeIfAbsent(host.getLevel(),k->new HashSet<>()).add(cell))continue;
+                    for(Ref r:levelCells.getOrDefault(cell,List.of()))
+                        if(sets.find(index.get(r.part))!=groupId)border.add(r);
+                }
+            }
+            complete.add(new Group(List.copyOf(ordered),List.copyOf(border),hosts.size(),ordered.getFirst().part.kind.redstone(),
                 List.copyOf(uniqueTargets),groupReaders,TransferEngine.prepare(ordered)));
         }
         // A visual reader export adds telemetry visibility to the destination cable bus,
@@ -215,6 +230,11 @@ public final class NetworkEngine {
                 ||ref.host.parts.get(ref.part.slot())!=ref.part
                 ||!anchor.owner.equals(ref.part.owner))return false;
             if(ref.part==anchor)attached=true;
+        }
+        // A silently reopened port, owner or link beside the group may add targets it does not list yet.
+        for(Ref ref:group.border){
+            TopologySnapshot snapshot=cachedTopology.get(ref.part);
+            if(snapshot==null||!snapshot.matches(ref))return false;
         }
         return attached;
     }

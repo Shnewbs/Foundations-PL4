@@ -103,7 +103,7 @@ def main():
         'long requestedStart=(long)requestedPage*64;',
         'boolean matched=query.isEmpty()||id.contains(query)',
         'if(matchCount%64==0){tailPage.clear();tailIds.clear();}',
-        'List<Part.Link> pageTargets=reader.targetPage==requestedPage?visiblePage;',
+        'List<Part.Link> pageTargets=reader.targetPage==requestedPage?visiblePage:tailPage;',
         'List<String> visibleIds=new ArrayList<>(64), tailIds=new ArrayList<>(64);',
         'visiblePage.add(t);visibleIds.add(id);',
         'tailPage.add(t);tailIds.add(id);',
