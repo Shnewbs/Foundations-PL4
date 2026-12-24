@@ -323,6 +323,8 @@ public final class R9GameTests {
             h.assertTrue(DisplayActions.activate(user,host,p)&&chest.getItem(0).isEmpty(),"An empty hand takes the clicked stack");
             int taken=0;for(int i=0;i<36;i++)if(user.getInventory().getItem(i).getItem()==Items.DIAMOND)taken+=user.getInventory().getItem(i).getCount();
             h.assertTrue(taken==17,"Every withdrawn item reaches the player: "+taken);
+            user.getInventory().clearContent();chest.setItem(0,new ItemStack(Items.CHEST,3));WirelessStorage.displayClick(user,WirelessStorage.displayBinding(user,reader),ItemStack.EMPTY,VisualSamples.picture(new ItemStack(Items.CHEST)));
+            h.assertTrue(chest.getItem(0).isEmpty(),"Container items match their contents-free picture");
             user.getInventory().clearContent();user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.EMERALD,9));
             h.assertTrue(DisplayActions.activate(user,host,p)&&user.getMainHandItem().isEmpty()&&chest.getItem(0).getItem()==Items.EMERALD&&chest.getItem(0).getCount()==9,"A held stack goes into storage");
             node.items=false;user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.DIAMOND,5));DisplayActions.activate(user,host,p);

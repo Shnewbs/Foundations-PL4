@@ -155,7 +155,7 @@ public final class WirelessStorage {
             List<Target> targets=resolve(player,binding);if(targets==null||targets.isEmpty())return "No storage you can use on this network";
             if(!held.isEmpty()){int moved=deposit(player,binding,targets,held);return moved==0?"Storage did not accept this item":"Deposited "+moved+" item(s)";}
             View view=view(targets,"","NAME");
-            if(view!=null)for(Entry entry:view.entries())if(ItemStack.isSameItemSameComponents(entry.item,wanted)){
+            if(view!=null)for(Entry entry:view.entries())if(ItemStack.isSameItemSameComponents(VisualSamples.picture(entry.item),wanted)){
                 int moved=withdraw(player,binding,targets,entry,wanted.getMaxStackSize());return moved==0?"No space, or storage changed":"Withdrew "+moved+" item(s)";
             }
             return "This item is no longer available";
