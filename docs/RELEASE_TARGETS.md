@@ -7,6 +7,7 @@ Maintain separate builds for each supported Minecraft target. A Minecraft versio
 | 1.21.1 | `main` (release baseline mirrored to `mc/1.21.1`) | 21 | 21.1.250 | `v<version>` |
 | 26.1.2 | `mc/26.1.2` | 25 | 26.1.2.114 | `mc26.1.2-v<version>` |
 | 26.3 | `mc/26.3` | 25 | 26.3.0.23-beta and 26.3.0.39-beta | `mc26.3-v<version>` |
+| 26.4.1 (alpha) | `mc/26.4.1` | 25 | 26.4.1.5-beta | `mc26.4.1-v<version>` |
 
 ## Current performance beta and historical alpha rollout
 
@@ -24,7 +25,7 @@ Do not mark a 26.3 JAR as compatible with 26.1.2. Client APIs differ, including 
 
 **Status reconciliation (October 18, 2026):** This document's three-target matrix describes the **NeoForge current tracks**, not the entire Minecraft catalog. The [master roadmap](../FOUNDATIONS_PL4_MASTER_STATUS_PARITY_ROADMAP.md) lists **24 published exact targets with CurseForge upload receipts**, including independently versioned Forge and legacy releases; six currently have a performance beta. See [the CurseForge publication report](CURSEFORGE_MULTIVERSION_STATUS.md). The earlier [functional-port scope plan](MULTIVERSION_PORT_PLAN.md) remains the feature/fallback contract, not proof every published port has full PL2 parity.
 
-Minecraft **1.13.2** still has a blocked source/native port. Minecraft **1.16.4** has a released Java-8-compatible binary but depends on a documented special Forge-35 launcher profile; ordinary client compatibility is unverified. Minecraft **1.6.4** remains experimental, **1.7.10** remains excluded, and **26.4** remains a forward target pending its exact toolchain. `mc/26.1` and `mc/26.2` remain audit-only without independent validation. No Fabric support is implied.
+Minecraft **1.13.2** still has a blocked source/native port. Minecraft **1.16.4** has a released Java-8-compatible binary but depends on a documented special Forge-35 launcher profile; ordinary client compatibility is unverified. Minecraft **1.6.4** remains experimental, **1.7.10** remains excluded, **26.4.1** has an alpha port (`0.2a-port.2`), and **26.4** itself is not ported. `mc/26.1` and `mc/26.2` remain audit-only without independent validation. No Fabric support is implied.
 
 CurseForge API receipt is not moderation approval or an installed-game certification. Each exact target needs its own runtime/source/checksums and native, real-client, multiplayer, optional-provider and fallback acceptance evidence.
 

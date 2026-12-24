@@ -35,6 +35,7 @@ See [0.2b.0 release notes](docs/releases/0.2b.0.md), [0.2a.1 release notes](docs
 | 1.21.1 | `FoundationsPL4-1.21.1-0.2b.0.jar` | 21 | [v0.2b.0](https://github.com/Shnewbs/Foundations-PL4/releases/tag/v0.2b.0) |
 | 26.1.2 | `FoundationsPL4-26.1.2-0.2b.0.jar` | 25 | [mc26.1.2-v0.2b.0](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.1.2-v0.2b.0) |
 | 26.3 | `FoundationsPL4-26.3-0.2b.0.jar` | 25 | [mc26.3-v0.2b.0](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.3-v0.2b.0) |
+| 26.4.1 (alpha) | `FoundationsPL4-26.4.1-0.2a-port.2.jar` | 25 | [mc26.4.1-v0.2a-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2a-port.2) |
 
 Each release contains the runtime JAR, source JAR, full source archive and checksums. Native validation covers NeoForge 21.1.250, 26.1.2.114, and separate 26.3.0.23-beta / 26.3.0.39-beta builds. The 26.3 published artifact is built against 26.3.0.23-beta. Do not relabel one target's JAR as another target.
 
@@ -46,7 +47,7 @@ The three current NeoForge tracks and three Forge 1.20.x targets have performanc
 
 The [cross-version CurseForge upload report](docs/CURSEFORGE_MULTIVERSION_STATUS.md) records matching upload receipts for the latest release of **24 exact Minecraft targets**, with zero submission failures in the October 18 reconciliation. Six of those targets have the performance beta: NeoForge 1.21.1, 26.1.2, 26.3 and Forge 1.20.1, 1.20.2, 1.20.4. The other 18 retain their prior releases, including legacy previews. **Upload acceptance is not moderator approval or proof of a working client, full PL2 parity, optional integration or large-modpack performance.** Each exact target has its own JAR and acceptance status.
 
-1.16.4 is its own released tag, **not** equivalent to 1.16.5, but requires a special Forge-35/ModLauncher library-precedence profile; standard client-launcher acceptance remains open. 1.13.2 remains **blocked** pending Forge-25 native API/validation work. 1.8.9, 1.11.2, additional final patch gaps and future 26.4 still need independent toolchain/port work. **1.7.10 is excluded**; 1.6.4 remains experimental.
+1.16.4 is its own released tag, **not** equivalent to 1.16.5, but requires a special Forge-35/ModLauncher library-precedence profile; standard client-launcher acceptance remains open. 1.13.2 remains **blocked** pending Forge-25 native API/validation work. 1.8.9, 1.11.2, additional final patch gaps and 26.4 (as distinct from the released 26.4.1 alpha) still need independent toolchain/port work. **1.7.10 is excluded**; 1.6.4 remains experimental.
 
 Essential PL4 tasks require target-appropriate compatible optional adapters, alternatives or included PL4-owned fallbacks. Recipe lookup, inspection, configuration, native storage and diagnostics must not silently disappear because an optional API is absent. Unavailable foreign energy/mechanical networks must not be simulated using guessed units/conversions. Stability mods are optional; not every planned fallback is already implemented or tested.
 

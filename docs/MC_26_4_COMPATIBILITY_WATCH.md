@@ -1,5 +1,13 @@
 # Minecraft 26.4 / NeoForge compatibility watch — 2026-10-31
 
+## December 24, 2026 — watch resolved for 26.4.1
+
+Minecraft 26.4.1 (December 17) has NeoForge builds up to `26.4.1.5-beta`, so the port now lives on `mc/26.4.1` and is released as the alpha [mc26.4.1-v0.2a-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2a-port.2). The entries below are the history before that port.
+
+- **Done:** 202/202 native GameTests in [CI](https://github.com/Shnewbs/Foundations-PL4/actions/runs/51671473948); escrow saved under the retired `flowing_water` / `flowing_lava` IDs migrates; world blocks and five screens checked in a development client on Vulkan.
+- **Still open:** login handshake and multiplayer, mod-list mismatch, OpenGL, upgrading a real 26.3 world, installed optional providers, and performance with a pinned heap.
+- 26.4 itself has no PL4 port.
+
 This is a **readiness watch**, not a new PL4 maintained target, build, compatibility claim, or release clearance. The existing 24 exact targets and their branches remain unchanged.
 
 ## Official observations

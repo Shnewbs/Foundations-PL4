@@ -2,6 +2,14 @@
 
 Latest recorded upload reconciliation: October 22, 2026. RC source/build preparation was updated October 22; historical sections retain their original snapshot dates.
 
+## December 24, 2026 — first 26.4.1 port (alpha)
+
+| Minecraft | GitHub release | CurseForge file ID | Native gate |
+|---|---|---:|---|
+| 26.4.1 | [mc26.4.1-v0.2a-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2a-port.2) | 10586778 | 202 GameTests on NeoForge 26.4.1.5-beta |
+
+The [upload run](https://github.com/Shnewbs/Foundations-PL4/actions/runs/51671983107) submitted this one tag with **alpha** maturity; the API accepted it, and CurseForge approval was not checked. Runtime SHA-256: `babc2dbca906a4e25e438701dbdc1108acacbae73be9e4e363e801ef125d57ed`. This brings the published inventory to **25 exact targets**. The other 24 keep their earlier files. `mc26.4.1-v0.2a-port.1` is a tag without a release.
+
 ## Additional RC qualification evidence — no publication
 
 All 24 maintained development targets have independently passing native gates. Modern development source now also fences fluid/FE/native-energy and Wireless Storage handoff uncertainty. The exact-target native gates remain separate from publication clearance. The 1.21.1 development candidate has actual client snapshots, two real loopback-client storage sessions, a generated released-tag-source world upgrade and native operation measurements; scope and remaining gaps are recorded in the [RC ledger](RC_DEVELOPMENT_STATUS.json) and [engineering roadmap](../FOUNDATIONS_PL4_MASTER_STATUS_PARITY_ROADMAP.md). No new stable RC has been submitted to CurseForge, and the prior published receipt inventory is unchanged.
