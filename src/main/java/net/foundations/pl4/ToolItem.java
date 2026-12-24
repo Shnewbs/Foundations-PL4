@@ -36,7 +36,7 @@ public final class ToolItem extends Item {
             if(!host.canEdit(player)||!level.mayInteract(player,pos))return ActionResultType.FAIL;
             if(player.isSneaking()){
                 host.parts.remove(part.slot());Block.popResource(level,pos,PartItem.savedStack(part,null));
-                if(host.parts.isEmpty())level.removeBlock(pos,false);else host.changed();
+                if(host.parts.isEmpty())level.removeBlock(pos,false);else {host.changed();if(part.signal>0)NetworkEngine.signalChanged(level,pos);}
             }else if(part.kind.cable()) {
                 Direction side=host.cableDirection(new BlockRayTraceResult(c.getClickLocation(),c.getClickedFace(),pos,false));
                 part.blockedFaces=net.foundations.pl4.core.ConnectionRules.toggle(part.blockedFaces,side.ordinal());
@@ -80,7 +80,7 @@ public final class ToolItem extends Item {
     @Override public boolean interactEnemy(ItemStack stack,PlayerEntity player,LivingEntity entity,Hand hand){
         if(mode!=Mode.ENTITY_LINK)return false;
         if(!player.level.isClientSide){
-            save(stack,new Part.Link(entity.level.dimension.getType().getRegistryName().toString(),entity.getCommandSenderBlockPosition(),Direction.UP,entity.getUUID(),null));
+            save(player.getItemInHand(hand),new Part.Link(entity.level.dimension.getType().getRegistryName().toString(),entity.getCommandSenderBlockPosition(),Direction.UP,entity.getUUID(),null));
             player.displayClientMessage(new net.minecraft.util.text.StringTextComponent("Linked "+entity.getName().getString()),true);
         }
         return true;
@@ -91,12 +91,13 @@ public final class ToolItem extends Item {
             if(mode==Mode.GUIDE){CompoundNBT tag=new CompoundNBT();tag.putBoolean("guide",true);PacketDistributor.sendToPlayer(sp,new PLPackets.Open(BlockPos.ZERO,-1,tag));}
             else if(mode==Mode.STORAGE)WirelessStorage.open(sp,hand);
             else if(mode==Mode.MONITOR){
-                Part.Link link=link(stack);
+                Part.Link link=link(stack);boolean opened=false;
                 if(link!=null&&NetworkEngine.loaded(sp.getServer(),link)){
                     var world=NetworkEngine.level(sp.getServer(),link);
                     if(world.getBlockEntity(link.pos()) instanceof HostEntity host&&host.canEdit(player)){
-                        Part target=host.parts.values().stream().filter(p->p.identity.equals(link.part())).findFirst().orElse(null);if(target!=null)PLPackets.open(sp,host,target);
+                        Part target=host.parts.values().stream().filter(p->p.identity.equals(link.part())).findFirst().orElse(null);if(target!=null){PLPackets.open(sp,host,target);opened=true;}
                     }
+                    if(!opened)sp.displayClientMessage(new net.minecraft.util.text.StringTextComponent("No PL4 part at the linked target, or no permission"),true);
                 }else sp.displayClientMessage(new net.minecraft.util.text.StringTextComponent("Linked target is not loaded"),true);
             }
         }

@@ -20,7 +20,7 @@ final class SignallerLogic {
             Double value=reader==null?null:reader.rows.stream().filter(row->p.metric.isEmpty()||row.key().equals(p.metric)).map(Part.Row::value).findFirst().orElse(null);
             return SignalRules.compare(value,p.threshold,p.comparison)?p.signalStrength:0;
         }
-        return SignalRules.signal(p.statements,p.statementsAll,p.signalStrength,s->value(readers,s));
+        return SignalRules.signal(p.statements,p.statementsAll,p.statementsFalse,p.signalStrength,s->value(readers,s));
     }
     private SignallerLogic(){}
 }
