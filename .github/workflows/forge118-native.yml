@@ -90,7 +90,7 @@ jobs:
           old='0.2a-port.1';new='0.2a-port.2'
           for name in ['build.gradle','README.md','release-version.txt','docs/FIELD_GUIDE.md','src/main/resources/assets/foundations_pl4/guide/en_us.json']:
               p=Path(name);p.write_text(p.read_text().replace(old,new))
-          p=Path('BUILD_STATUS.json');status=json.loads(p.read_text());status.update(version=new,expected_native_tests=193,release_notes='docs/releases/'+new+'.md',port_status='ALPHA_NATIVE_RELEASE_GATED');p.write_text(json.dumps(status,indent=2)+'\n')
+          p=Path('BUILD_STATUS.json');status=json.loads(p.read_text());status.update(version=new,expected_native_tests=201,release_notes='docs/releases/'+new+'.md',port_status='ALPHA_NATIVE_RELEASE_GATED');p.write_text(json.dumps(status,indent=2)+'\n')
           p=Path('tools/run_port_checks.py');s=p.read_text().replace('count_tests==191==','count_tests==193==');p.write_text(s)
           p=Path('docs/releases')/(new+'.md');p.write_text('# Foundations PL4 '+new+' — Forge 1.18.2\n\nRestores native sapphire ore placement using the Forge biome-loading event rather than unsupported newer biome-modifier JSON. Maintains six-block veins, fifteen attempts per chunk and the Y 1–29 placement range. Adds two native regression tests for actual overworld biome attachment, Nether/End exclusion and the configured ore output. Existing chunks are unchanged.\n\nRelease requires the original 191 behavior tests plus both world-generation tests, native Forge compilation/reobfuscation, standalone checks and the original production-rule regressions.\n\n**Further API testing is still required.** Real client graphics, optional providers, multiplayer, sustained profiling and the entire optional-fallback milestone remain pending. Use Java 17 and Forge 40.3.12.\n')
           p=Path('src/main/resources/data/foundations_pl4/forge/biome_modifier/sapphire_ore.json');p.unlink(missing_ok=True)
@@ -109,7 +109,7 @@ jobs:
           set -euo pipefail
           mkdir -p verification-logs
           bash gradlew --no-daemon --console=plain clean build runGameTestServer 2>&1 | tee verification-logs/native.log
-          grep -F 'All 193 required tests passed' verification-logs/native.log
+          grep -F 'All 201 required tests passed' verification-logs/native.log
       - name: Publish exact validated port revision
         if: env.PL4_ALLOW_PUBLICATION == 'true'
         shell: bash

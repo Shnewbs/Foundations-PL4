@@ -18,6 +18,9 @@ public final class NetworkEngine {
     private static MinecraftServer cachedServer;
     private static List<Ref> cachedRefs=List.of();
     private static List<HostEntity> cachedHosts=List.of();
+    /** Redstone wiring before wireless unions, so receivers can judge each linked emitter network separately. */
+    private static Map<Part,Integer> cachedWired=Map.of();
+    private static Map<Part,List<Integer>> cachedLinked=Map.of();
     private static List<Group> cachedGroups=List.of();
     private static Map<Part,Group> cachedMembership=Map.of();
     private static Map<Part,List<Ref>> cachedStorageNodes=Map.of();
@@ -33,7 +36,7 @@ public final class NetworkEngine {
     public static void invalidate(Level l){if(!l.isClientSide)dirty=true;}
     public static long topologyBuildCount(){return topologyBuilds;}
     public static void stopped(FMLServerStoppedEvent e){
-        EnergyReader.clear();EnergyPorts.clear();DataSampler.clearFilters();DisplayNetworks.clear();LOADED.clear();cachedRefs=List.of();cachedHosts=List.of();cachedGroups=List.of();cachedMembership=Map.of();cachedStorageNodes=Map.of();cachedServer=null;dirty=true;deferDirtyRebuild=false;topologyBuilds=0;
+        EnergyReader.clear();EnergyPorts.clear();DataSampler.clearFilters();DisplayNetworks.clear();LOADED.clear();cachedWired=Map.of();cachedLinked=Map.of();cachedRefs=List.of();cachedHosts=List.of();cachedGroups=List.of();cachedMembership=Map.of();cachedStorageNodes=Map.of();cachedServer=null;dirty=true;deferDirtyRebuild=false;topologyBuilds=0;
     }
     public static ServerLevel level(MinecraftServer server,Part.Link link){
         ResourceLocation id=ResourceLocation.tryParse(link.dimension());return id==null?null:server.getLevel(ResourceKey.create(Registries.DIMENSION,id));
@@ -79,12 +82,15 @@ public final class NetworkEngine {
         for(int i:topology.externalLeads()){
             Ref r=refs.get(i);leads.merge(r.host,1<<r.part.slot(),(a,b)->a|b);
         }
+        Map<Part,Integer> wired=new IdentityHashMap<>();Map<Part,List<Integer>> linked=new IdentityHashMap<>();
+        for(int i=0;i<refs.size();i++)if(refs.get(i).part.kind.redstone())wired.put(refs.get(i).part,sets.find(i));
         if(PLConfig.WIRELESS.get())for(Ref r:refs)if(r.part.kind.receiver())for(Part.Link link:r.part.links){
             Ref target=identities.get(link.part());
             if(target==null||!target.part.kind.emitter()||target.part.kind.redstone()!=r.part.kind.redstone()
                 ||!Objects.equals(target.part.owner,r.part.owner))continue;
             if(!PLConfig.CROSS_DIMENSION.get()&&target.level()!=r.level())continue;
             sets.union(index.get(r.part),index.get(target.part));
+            if(r.part.kind==Kind.REDSTONE_RECEIVER)linked.computeIfAbsent(r.part,k->new ArrayList<>()).add(wired.get(target.part));
         }
         Map<Integer,List<Ref>> groups=new LinkedHashMap<>();
         for(int i=0;i<refs.size();i++)groups.computeIfAbsent(sets.find(i),k->new ArrayList<>()).add(refs.get(i));
@@ -128,7 +134,7 @@ public final class NetworkEngine {
             List<Ref> storageRefs=group.parts.stream().filter(r->r.part.kind==Kind.NODE||r.part.kind==Kind.TRANSFER_NODE).toList();
             for(Ref r:group.parts){membership.put(r.part,group);storageNodes.put(r.part,storageRefs);}
         }
-        cachedRefs=List.copyOf(refs);cachedHosts=List.copyOf(arms.keySet());cachedGroups=List.copyOf(complete);
+        cachedRefs=List.copyOf(refs);cachedHosts=List.copyOf(arms.keySet());cachedWired=wired;cachedLinked=linked;cachedGroups=List.copyOf(complete);
         cachedMembership=membership;cachedStorageNodes=storageNodes;
         cachedServer=server;cachedWireless=PLConfig.WIRELESS.get();cachedCrossDimension=PLConfig.CROSS_DIMENSION.get();cachedMaxNetwork=PLConfig.MAX_NETWORK.get();dirty=false;topologyBuilds++;
         deferDirtyRebuild=false;
@@ -180,9 +186,11 @@ public final class NetworkEngine {
     private static void process(MinecraftServer server,List<Ref> refs,int hosts,boolean redstone,List<Part.Link> targets,List<Ref> readers,TransferEngine.Plan transfers){
         if(redstone){
             int signal=0;
-            for(Ref r:refs)if(r.part.kind==Kind.REDSTONE_NODE||r.part.kind==Kind.REDSTONE_EMITTER)signal=Math.max(signal,r.level().getBestNeighborSignal(r.host.getBlockPos().relative(r.part.face)));
+            Map<Integer,Integer> power=new HashMap<>();samplingInputs=refs;
+            try{for(Ref r:refs)if(r.part.kind==Kind.REDSTONE_NODE&&!r.part.redstoneOutput||r.part.kind==Kind.REDSTONE_EMITTER){int input=inputSignal(r);signal=Math.max(signal,input);power.merge(cachedWired.getOrDefault(r.part,-1),input,Math::max);}}
+            finally{samplingInputs=null;}
             String status="Connected: "+hosts+" hosts";
-            for(Ref r:refs){r.part.rows.clear();r.part.rows.add(new Part.Row("signal","Redstone",signal,15,""));r.part.status=status;if(r.part.kind==Kind.REDSTONE_RECEIVER)setSignal(r,signal);else if(r.part.kind==Kind.REDSTONE_CABLE)r.part.signal=signal;}
+            for(Ref r:refs){r.part.rows.clear();r.part.rows.add(new Part.Row("signal","Redstone",signal,15,""));r.part.status=status;if(r.part.kind==Kind.REDSTONE_RECEIVER)setSignal(r,receiverSignal(r.part,signal,refs,power));else if(r.part.kind==Kind.REDSTONE_NODE)setSignal(r,r.part.redstoneOutput?signal:0);else if(r.part.kind==Kind.REDSTONE_CABLE)r.part.signal=signal;}
             return;
         }
         for(Ref r:readers){
@@ -200,8 +208,10 @@ public final class NetworkEngine {
         String connectionStatus="Connected: "+hosts+" hosts / "+refs.size()+" parts";
         for(Ref r:refs){
             Part p=r.part;
-            if(p.kind.cable()||p.kind==Kind.ARRAY)p.status=connectionStatus;
+            if(p.kind.cable()||p.kind==Kind.ARRAY||p.kind.receiver()||p.kind==Kind.ENTITY_NODE)p.status=connectionStatus;
             if(p.kind==Kind.NODE)p.status=WirelessItemTransfers.available(p)?connectionStatus:"Item storage paused; inspect node escrow";
+            if(p.kind==Kind.ENTITY_NODE&&!p.links.isEmpty())p.rows.clear();
+            if(p.kind==Kind.TRANSFER_NODE&&!PLConfig.TRANSFERS.get())p.status="Transfers disabled by server";
             if(p.kind==Kind.ENTITY_NODE&&p.links.isEmpty()){
                 int count=r.level().getEntities(null,new net.minecraft.world.phys.AABB(r.host.getBlockPos()).inflate(PLConfig.ENTITY_RANGE.get())).size();
                 p.rows.clear();p.rows.add(new Part.Row("entities","Nearby entities",count,0,""));
@@ -212,7 +222,7 @@ public final class NetworkEngine {
                 p.status=reader==null?"No selected reader":reader.part.title();
                 if(p.kind==Kind.SIGNALLER){
                     setSignal(r,SignallerLogic.evaluate(p,readers));
-                    if(!p.statements.isEmpty())p.status=(p.statementsAll?"ALL":"ANY")+" of "+p.statements.size()+" statements · output "+p.signal;
+                    if(!p.statements.isEmpty())p.status=(p.statementsAll?"ALL":"ANY")+" of "+p.statements.size()+(p.statementsFalse?" false":"")+" statements · output "+p.signal;
 
                 }
             }
@@ -226,5 +236,38 @@ public final class NetworkEngine {
         if(PLConfig.TRANSFERS.get())TransferEngine.run(server,transfers);
     }
     public static boolean compare(double a,double b,String op){return switch(op){case ">"->a>b;case "<"->a<b;case "<="->a<=b;case "="->Double.compare(a,b)==0;case "!="->Double.compare(a,b)!=0;default->a>=b;};}
-    private static void setSignal(Ref r,int signal){if(r.part.signal!=signal){r.part.signal=signal;r.host.setChanged();r.level().updateNeighborsAt(r.host.getBlockPos(),r.host.getBlockState().getBlock());}}
+    private static int receiverSignal(Part receiver,int signal,List<Ref> refs,Map<Integer,Integer> power){
+        if(receiver.receiverMode==0)return signal;
+        List<Boolean> powered=new ArrayList<>();
+        for(int network:cachedLinked.getOrDefault(receiver,List.of())){
+            Set<Integer> seen=new HashSet<>();seen.add(cachedWired.getOrDefault(receiver,-1));
+            powered.add(networkPowered(network,refs,power,seen));
+        }
+        return net.foundations.pl4.core.SignalRules.emitters(receiver.receiverMode,receiver.links.size(),powered)?15:0;
+    }
+    /** A linked network also counts power it receives wirelessly from further networks. */
+    private static boolean networkPowered(int network,List<Ref> refs,Map<Integer,Integer> power,Set<Integer> seen){
+        if(!seen.add(network))return false;
+        if(power.getOrDefault(network,0)>0)return true;
+        for(Ref r:refs)if(r.part.kind==Kind.REDSTONE_RECEIVER&&cachedWired.getOrDefault(r.part,-1)==network)
+            for(int next:cachedLinked.getOrDefault(r.part,List.of()))if(networkPowered(next,refs,power,seen))return true;
+        return false;
+    }
+    /** While a redstone network reads its inputs, its own outputs are silent so it cannot latch itself on. */
+    private static List<Ref> samplingInputs;
+    static boolean samplingOwn(Part part){
+        if(samplingInputs!=null)for(Ref r:samplingInputs)if(r.part==part)return true;
+        return false;
+    }
+    /** Power from the attached block itself (PL2), or reaching it from its other neighbours. */
+    private static int inputSignal(Ref r){
+        BlockPos target=r.host.getBlockPos().relative(r.part.face);
+        return Math.max(r.level().getBlockState(target).getSignal(r.level(),target,r.part.face),r.level().getBestNeighborSignal(target));
+    }
+    /** Devices power solid blocks strongly, so blocks behind those must hear about changes too. */
+    static void signalChanged(Level level,BlockPos pos){
+        var block=FoundationsPL4.HOST.get();level.updateNeighborsAt(pos,block);
+        for(Direction side:Direction.values()){BlockPos next=pos.relative(side);if(level.hasChunkAt(next))level.updateNeighborsAt(next,block);}
+    }
+    private static void setSignal(Ref r,int signal){if(r.part.signal!=signal){r.part.signal=signal;r.host.setChanged();signalChanged(r.level(),r.host.getBlockPos());}}
 }
