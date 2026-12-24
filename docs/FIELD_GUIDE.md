@@ -343,7 +343,7 @@ World, entity and network information.
 
 ### INFO READER
 
-The current sampler covers selected numeric properties such as position, redstone, time/weather, hardness, growth and selected machine/entity values. Supported rows depend on the target. Not every mod property has a provider.
+On a CUSTOM display, right-click an item picture or grid with an empty hand to take that stack, or while holding items to store them. Sneak-use opens settings instead. The current sampler covers selected numeric properties such as position, redstone, time/weather, hardness, growth and selected machine/entity values. Supported rows depend on the target. Not every mod property has a provider.
 
 ### NETWORK READER
 
@@ -576,11 +576,11 @@ Signal networks and simple numeric conditions.
 
 ### SIGNAL NETWORK
 
-Redstone Nodes/emitters sample supported redstone inputs. Redstone Cable and receivers propagate sampled signals on their separate network.
+Redstone Nodes and emitters read the block they are attached to, and power reaching it. Set a Redstone Node to Output in Settings and it powers its attached block from the cable network instead. Redstone Cable carries the signal; receivers output it on every side. A Redstone Receiver can emit when any or all of its linked emitters are on or off.
 
 ### SIGNALLER
 
-The Redstone Signaller uses its Reader name, Data key, comparison and threshold as a single condition until statements are added. In Settings, fill those fields and choose Add statement from fields. Save up to 16 conditions, select Match ALL or Match ANY, and set Output strength from 0 to 15. Remove statements individually; the last removal restores the single-condition fields. Missing data and ambiguous reader names are false, including with !=. Bind by reader UUID for stable identity. Statement lists survive world saves.
+The Redstone Signaller uses its Reader name, Data key, comparison and threshold as a single condition until statements are added. In Settings, fill those fields and choose Add statement from fields. Save up to 16 conditions, select Match ALL or ANY, true or false, and set Output strength from 0 to 15. Remove statements individually; the last removal restores the single-condition fields. Missing data and ambiguous reader names are false, including with !=. Bind by reader UUID for stable identity. Statement lists survive world saves.
 
 ### CLOCK
 
