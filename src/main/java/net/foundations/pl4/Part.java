@@ -17,10 +17,13 @@ public final class Part {
     public String label = "", filter = "", selected = "", metric = "", mode = "LIST", comparison = ">=";
     public String inputFilter="",outputFilter="",inputFilterMode="INHERIT",outputFilterMode="INHERIT";
     public boolean resourceEscrow; // Sync-only summary; item/fluid contents stay server-side.
-    public boolean routeEditable(){return pendingItem.isEmpty()&&pendingFluid.isEmpty()&&energyRouteEditable()&&!resourceEscrow;}
+    public boolean routeEditable(){return !ResourceTransferSafety.blocked(this)&&!ItemTransferSafety.blocked(this)&&pendingItem.isEmpty()&&pendingFluid.isEmpty()&&energyRouteEditable()&&!resourceEscrow;}
     public final List<net.foundations.pl4.core.SignalRules.Statement> statements=new ArrayList<>();
     public boolean statementsAll=true;
     public int signalStrength=15;
+    public boolean statementsFalse; // Signaller: match statements that are false.
+    public int receiverMode; // Redstone Receiver: SignalRules.emitters.
+    public boolean redstoneOutput; // Redstone Node direction; old saves stay inputs.
     // Old saves keep their inward front until explicitly flipped; no automatic controller/layout migration.
     public boolean displayOutward;
     public int hologramView = 3; // SOUTH for legacy floor/ceiling projectors; wall view is derived.
@@ -38,7 +41,7 @@ public final class Part {
     public long energyCredits(){return pendingEnergyCredits>0?pendingEnergyCredits:(long)pendingEnergy*net.foundations.pl4.core.EnergyConversion.FE;}
     public void energyCredits(long value){pendingEnergyCredits=Math.max(0,value);pendingEnergy=(int)Math.min(Integer.MAX_VALUE,pendingEnergyCredits/net.foundations.pl4.core.EnergyConversion.FE);energyEscrow=pendingEnergyCredits>0;}
     public boolean energyEscrow;
-    public boolean energyRouteEditable(){return energyCredits()==0&&!energyEscrow;}
+    public boolean energyRouteEditable(){return !ResourceTransferSafety.blocked(this)&&energyCredits()==0&&!energyEscrow;}
 
     public DisplayElements.Mode displayMode=DisplayElements.Mode.AUTO_LIST;
     public int displayPage;
@@ -56,6 +59,11 @@ public final class Part {
     public long ticks;
     public int blockedFaces; // Six cable ports; zero preserves old saves.
     public int canvasWidth=1,canvasHeight=1,canvasColumn,canvasRow,canvasMask; // Derived, sync-only; no layout destruction on split. // Six cable ports; zero preserves old saves.
+    public String resourceTransferFault="";
+    public CompoundTag opaqueFluidEscrow;
+    public String itemTransferFault="";
+    public CompoundTag opaqueItemEscrow;
+    public int itemEscrowCount;
     public ItemStack pendingItem = ItemStack.EMPTY;
     public FluidStack pendingFluid = FluidStack.EMPTY;
     public int pendingEnergy;
@@ -138,8 +146,10 @@ public final class Part {
         t.putString("targetChannel",targetChannel);t.putString("targetQuery",targetQuery);t.putInt("targetPage",targetPage);
         ListTag aliases=new ListTag();for(var entry:channelNames.entrySet()){CompoundTag c=new CompoundTag();c.putString("id",entry.getKey());c.putString("name",entry.getValue());aliases.add(c);}t.put("channelNames",aliases);
         t.putString("inputFilter",inputFilter);t.putString("outputFilter",outputFilter);t.putString("inputFilterMode",inputFilterMode);t.putString("outputFilterMode",outputFilterMode);
-        t.putBoolean("resourceEscrow",!pendingItem.isEmpty()||!pendingFluid.isEmpty()||energyCredits()>0);
-        t.putBoolean("statementsAll",statementsAll);t.putInt("signalStrength",signalStrength);
+        t.putString("resourceTransferFault",resourceTransferFault);
+        t.putString("itemTransferFault",itemTransferFault);
+        t.putBoolean("resourceEscrow",ResourceTransferSafety.blocked(this)||ItemTransferSafety.blocked(this)||!pendingItem.isEmpty()||!pendingFluid.isEmpty()||energyCredits()>0);
+        t.putBoolean("statementsAll",statementsAll);t.putInt("signalStrength",signalStrength);t.putBoolean("redstoneOutput",redstoneOutput);t.putBoolean("statementsFalse",statementsFalse);t.putInt("receiverMode",receiverMode);
         ListTag statementTags=new ListTag();for(var statement:statements){CompoundTag s=new CompoundTag();s.putString("id",statement.id().toString());s.putString("reader",statement.reader());s.putString("key",statement.key());s.putString("operator",statement.operator());s.putDouble("threshold",statement.threshold());statementTags.add(s);}t.put("statements",statementTags);
         t.putString("label",label); t.putString("filter",filter); t.putString("selected",selected); t.putString("metric",metric); t.putString("mode",mode);
         t.putString("comparison",comparison); t.putDouble("threshold",threshold); t.putInt("index",index); t.putInt("priority",priority); t.putInt("signal",signal);
@@ -149,8 +159,11 @@ public final class Part {
         t.putBoolean("energyEscrow",energyCredits()>0);
         t.putInt("blockedFaces",blockedFaces & 63); t.putBoolean("descending",descending); t.putBoolean("whitelist",whitelist); t.putLong("ticks",ticks);
         if (!sync) {
-            if (!pendingItem.isEmpty()) t.put("pendingItem",net.foundations.pl4.compat.PortData.save(pendingItem,registry));
-            if (!pendingFluid.isEmpty()) t.put("pendingFluid",net.foundations.pl4.compat.PortData.save(pendingFluid,registry));
+            if(opaqueItemEscrow!=null)t.put("pendingItem",opaqueItemEscrow.copy());
+            else if(!pendingItem.isEmpty()){ItemStack itemForSave=pendingItem.copy();itemForSave.setCount(Math.min(pendingItem.getCount(),64));t.put("pendingItem",net.foundations.pl4.compat.PortData.save(itemForSave,registry));}
+            t.putInt("itemEscrowCount",pendingItem.isEmpty()?itemEscrowCount:pendingItem.getCount());
+            if(opaqueFluidEscrow!=null)t.put("pendingFluid",opaqueFluidEscrow.copy());
+            else if (!pendingFluid.isEmpty()) t.put("pendingFluid",net.foundations.pl4.compat.PortData.save(pendingFluid,registry));
             t.putInt("pendingEnergy",pendingEnergy);t.putLong("pendingEnergyCredits",energyCredits());
             t.putString("pendingEnergyUnit",pendingEnergyUnit);t.putInt("pendingEnergyJRate",pendingEnergyJRate);t.putInt("pendingEnergyEURate",pendingEnergyEURate);t.putInt("pendingEnergyEDRate",pendingEnergyEDRate);
         }
@@ -180,7 +193,7 @@ public final class Part {
         p.inputFilter=DisplayElements.clean(t.getString("inputFilter"),256);p.outputFilter=DisplayElements.clean(t.getString("outputFilter"),256);
         p.inputFilterMode=TransferFilters.mode(t.getString("inputFilterMode"));p.outputFilterMode=TransferFilters.mode(t.getString("outputFilterMode"));
         p.resourceEscrow=!t.contains("pendingEnergy")&&t.getBoolean("resourceEscrow");
-        p.statementsAll=!t.contains("statementsAll")||t.getBoolean("statementsAll");p.signalStrength=t.contains("signalStrength")?net.foundations.pl4.compat.PortMath.clamp(t.getInt("signalStrength"),0,15):15;
+        p.statementsFalse=t.getBoolean("statementsFalse");p.receiverMode=Math.max(0,Math.min(3,t.getInt("receiverMode")));p.redstoneOutput=t.getBoolean("redstoneOutput");p.statementsAll=!t.contains("statementsAll")||t.getBoolean("statementsAll");p.signalStrength=t.contains("signalStrength")?net.foundations.pl4.compat.PortMath.clamp(t.getInt("signalStrength"),0,15):15;
         ListTag statementTags=t.getList("statements",Tag.TAG_COMPOUND);for(int i=0;i<Math.min(statementTags.size(),net.foundations.pl4.core.SignalRules.MAX_STATEMENTS);i++){CompoundTag s=statementTags.getCompound(i);try{var statement=new net.foundations.pl4.core.SignalRules.Statement(UUID.fromString(s.getString("id")),s.getString("reader"),s.getString("key"),s.getString("operator"),s.getDouble("threshold"));if(p.statements.stream().noneMatch(old->old.id().equals(statement.id())))p.statements.add(statement);}catch(IllegalArgumentException ignored){}}
         p.label=t.getString("label"); p.filter=t.getString("filter"); p.selected=t.getString("selected"); p.metric=t.getString("metric"); p.mode=t.getString("mode");
         p.comparison=t.getString("comparison"); p.threshold=t.getDouble("threshold"); p.index=t.getInt("index"); p.priority=t.getInt("priority"); p.signal=t.getInt("signal");
@@ -194,7 +207,19 @@ public final class Part {
         p.clockPulse=net.foundations.pl4.compat.PortMath.clamp(t.getInt("clockPulse"),0,24000);p.clockPhase=net.foundations.pl4.compat.PortMath.clamp(t.getInt("clockPhase"),0,23999);p.clockPaused=t.getBoolean("clockPaused");
         p.inputChannel=DisplayElements.clean(t.getString("inputChannel"),48);p.outputChannel=DisplayElements.clean(t.getString("outputChannel"),48);
         p.blockedFaces=t.getInt("blockedFaces") & 63; p.descending=t.getBoolean("descending"); p.whitelist=t.getBoolean("whitelist"); p.ticks=t.getLong("ticks");
-        p.pendingItem=net.foundations.pl4.compat.PortData.parseItem(registry,t.getCompound("pendingItem")); p.pendingFluid=net.foundations.pl4.compat.PortData.parseFluid(registry,t.getCompound("pendingFluid")); p.pendingEnergy=Math.max(0,t.getInt("pendingEnergy"));
+        p.resourceTransferFault=t.getString("resourceTransferFault");
+        if(p.resourceTransferFault.length()>512)p.resourceTransferFault=p.resourceTransferFault.substring(0,512);
+        p.itemTransferFault=t.getString("itemTransferFault");
+        if(p.itemTransferFault.length()>512)p.itemTransferFault=p.itemTransferFault.substring(0,512);
+        p.itemEscrowCount=Math.max(0,t.getInt("itemEscrowCount"));
+        CompoundTag itemPayload=t.getCompound("pendingItem");
+        try{p.pendingItem=net.foundations.pl4.compat.PortData.parseItem(registry,itemPayload);}catch(RuntimeException invalid){p.pendingItem=ItemStack.EMPTY;}
+        if(t.contains("pendingItem")&&p.pendingItem.isEmpty()){p.opaqueItemEscrow=itemPayload.copy();p.itemTransferFault="Unresolved saved item escrow; manual inspection required";}
+        else if(!p.pendingItem.isEmpty()&&p.itemEscrowCount>0)p.pendingItem.setCount(p.itemEscrowCount);
+        CompoundTag fluidPayload=t.getCompound("pendingFluid");
+        try{p.pendingFluid=net.foundations.pl4.compat.PortData.parseFluid(registry,fluidPayload);}catch(RuntimeException invalid){p.pendingFluid=FluidStack.EMPTY;}
+        if(t.contains("pendingFluid")&&p.pendingFluid.isEmpty()){p.opaqueFluidEscrow=fluidPayload.copy();p.resourceTransferFault="Unresolved saved fluid escrow; manual inspection required";}
+        p.pendingEnergy=Math.max(0,t.getInt("pendingEnergy"));
         ListTag links=t.getList("links",Tag.TAG_COMPOUND); for(int i=0;i<Math.min(links.size(),64);i++) p.links.add(Link.load(links.getCompound(i)));
         ListTag elements=t.getList("elements",Tag.TAG_COMPOUND); for(int i=0;i<Math.min(elements.size(),32);i++){Element e=Element.load(elements.getCompound(i));UUID original=e.id();if(p.elements.stream().anyMatch(old->old.id().equals(original)))e=new Element(e.spec().identity(UUID.randomUUID()));p.elements.add(e);}
         p.displayMode=t.contains("displayMode")?DisplayElements.Mode.parse(t.getString("displayMode")):(p.elements.isEmpty()?DisplayElements.Mode.AUTO_LIST:DisplayElements.Mode.CUSTOM);p.displayPage=net.foundations.pl4.compat.PortMath.clamp(t.getInt("displayPage"),0,7);p.layoutWidth=t.contains("layoutWidth")?net.foundations.pl4.compat.PortMath.clamp(t.getInt("layoutWidth"),8,DisplayElements.MAX_CANVAS):DisplayElements.WIDTH;p.layoutHeight=t.contains("layoutHeight")?net.foundations.pl4.compat.PortMath.clamp(t.getInt("layoutHeight"),9,DisplayElements.MAX_CANVAS):DisplayElements.HEIGHT;

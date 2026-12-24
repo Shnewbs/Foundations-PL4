@@ -67,7 +67,7 @@ public final class EnergyIntegrationGameTests {
     public static void nativeJoulesRemainJoulesWhenConversionDisabled(GameTestHelper h){
         boolean old=PLConfig.ENERGY_CONVERSION.get();try{PLConfig.ENERGY_CONVERSION.set(false);
             var f=fixture(h,"J","J","J",25,100,false);f.run(h);
-            net.foundations.pl4.compat.PortAssertions.check(f.from.stored==0&&f.to.stored==25&&f.source.part().energyCredits()==0,"Native J must transfer without FE conversion or rounding");h.succeed();
+            net.foundations.pl4.compat.PortAssertions.check(f.from.stored==0&&f.to.stored==25&&f.source.part().energyCredits()==0,"Native J must transfer without FE conversion or rounding");nativeMutationQuarantine(h);h.succeed();
         }finally{PLConfig.ENERGY_CONVERSION.set(old);}
     }
     @GameTest(template="empty")
@@ -348,7 +348,7 @@ public final class EnergyIntegrationGameTests {
         boolean[] fail={true};BlockPos absolute=h.absolutePos(toPos);
         var to=new net.minecraft.world.level.block.entity.ChestBlockEntity(absolute,h.getLevel().getBlockState(absolute)){
             @Override public void setItem(int slot,net.minecraft.world.item.ItemStack stack){
-                if(fail[0])throw new IllegalStateException("PL4 expected destination failure");super.setItem(slot,stack);
+                super.setItem(slot,stack);if(fail[0])throw new IllegalStateException("PL4 expected destination failure");
             }
         };
         h.getLevel().setBlockEntity(to);net.foundations.pl4.compat.PortCapabilities.invalidate(to);
@@ -357,11 +357,11 @@ public final class EnergyIntegrationGameTests {
         boolean thrown=false;try{TransferEngine.run(h.getLevel().getServer(),List.of(source,sink));}catch(IllegalStateException expected){
             if(!"PL4 expected destination failure".equals(expected.getMessage()))throw expected;thrown=true;
         }
-        net.foundations.pl4.compat.PortAssertions.check(thrown&&from.getItem(0).isEmpty()&&to.getItem(0).isEmpty()&&sink.part().pendingItem.getCount()==17,"Extracted items remain owned by ADD escrow after a pre-mutation destination failure");
+        net.foundations.pl4.compat.PortAssertions.check(thrown&&from.getItem(0).isEmpty()&&to.getItem(0).getCount()==17&&sink.part().pendingItem.getCount()==17&&ItemTransferSafety.blocked(sink.part()),"A post-mutation destination failure leaves an uncertain, quarantined transaction");
         Part restored=Part.load(sink.part().save(h.getLevel().registryAccess(),false),h.getLevel().registryAccess());
-        net.foundations.pl4.compat.PortAssertions.check(restored!=null&&restored.pendingItem.getCount()==17,"Exception escrow survives persistence");
+        net.foundations.pl4.compat.PortAssertions.check(restored!=null&&restored.pendingItem.getCount()==17&&ItemTransferSafety.blocked(restored)&&!restored.routeEditable(),"Exception escrow survives persistence");
         fail[0]=false;TransferEngine.run(h.getLevel().getServer(),List.of(source,sink));
-        net.foundations.pl4.compat.PortAssertions.check(to.getItem(0).getCount()==17&&sink.part().pendingItem.isEmpty()&&from.getItem(0).isEmpty(),"Retry delivers escrow exactly once");h.succeed();
+        net.foundations.pl4.compat.PortAssertions.check(to.getItem(0).getCount()==17&&sink.part().pendingItem.getCount()==17&&ItemTransferSafety.blocked(sink.part())&&from.getItem(0).isEmpty(),"Quarantined escrow cannot be replayed after an uncertain mutation");h.succeed();
     }
     @GameTest(template="empty")
     public static void previewFallbackRespectsTotalBudgetAndStableKeys(GameTestHelper h){
@@ -388,5 +388,26 @@ public final class EnergyIntegrationGameTests {
         elements.add(DisplayElements.create(DisplayElements.Type.TEXT,0,100,100));boolean rejected=false;
         try{ElementJson.decodeList(ElementJson.encodeList(elements));}catch(IllegalArgumentException expected){rejected=true;}
         net.foundations.pl4.compat.PortAssertions.check(rejected,"Oversized element arrays are rejected before individual decoding");h.succeed();
+    }
+
+    private static void nativeMutationQuarantine(GameTestHelper h){
+        for(boolean add:new boolean[]{false,true}){
+            var f=fixture(h,"FE","FE","FE",10,100,add);var holder=add?f.sink:f.source;
+            EnergyConversion.Port broken=new EnergyConversion.Port(){
+                public long extract(long amount,boolean simulate){return 0;}
+                public long insert(long amount,boolean simulate){long inserted=f.to.insert(amount,simulate);if(!simulate)throw new IllegalStateException("PL4 expected native post-mutation failure");return inserted;}
+            };
+            NativeEnergyTransfers.run(h.getLevel().getServer(),f.plan,(ref,unit)->ref==f.source?f.from:broken);
+            net.foundations.pl4.compat.PortAssertions.check(f.from.stored==0&&f.to.stored==10&&holder.part().energyCredits()==10*EnergyConversion.FE&&ResourceTransferSafety.blocked(holder.part()),"Native post-mutation insertion retains an uncertainty fence on the driving holder");
+            f.run(h);net.foundations.pl4.compat.PortAssertions.check(f.to.stored==10&&holder.part().energyCredits()==10*EnergyConversion.FE,"Native uncertain insertion cannot replay");
+            var g=fixture(h,"FE","FE","FE",10,100,add);var extractionHolder=add?g.sink:g.source;
+            EnergyConversion.Port brokenSource=new EnergyConversion.Port(){
+                public long extract(long amount,boolean simulate){long extracted=g.from.extract(amount,simulate);if(!simulate)throw new IllegalStateException("PL4 expected native extraction failure");return extracted;}
+                public long insert(long amount,boolean simulate){return 0;}
+            };
+            NativeEnergyTransfers.run(h.getLevel().getServer(),g.plan,(ref,unit)->ref==g.source?brokenSource:g.to);
+            net.foundations.pl4.compat.PortAssertions.check(g.from.stored==0&&g.to.stored==0&&ResourceTransferSafety.blocked(extractionHolder.part())&&!extractionHolder.part().routeEditable(),"Interrupted native withdrawal fences even an empty escrow");
+            g.run(h);net.foundations.pl4.compat.PortAssertions.check(g.from.withdrawals==1&&g.to.stored==0,"Native uncertain extraction cannot be retried");
+        }
     }
 }

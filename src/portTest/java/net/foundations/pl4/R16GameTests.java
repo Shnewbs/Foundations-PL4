@@ -24,7 +24,16 @@ public final class R16GameTests {
         ChestBlockEntity from=chest(h,new BlockPos(1,1,1)),to=chest(h,new BlockPos(5,1,1));from.setItem(0,new ItemStack(Items.DIAMOND,17));
         HostEntity node=host(h,new BlockPos(2,1,1),Kind.NODE,Direction.WEST),add=host(h,new BlockPos(4,1,1),Kind.TRANSFER_NODE,Direction.EAST);part(add,Direction.EAST).transferMode=1;
         TransferEngine.run(h.getLevel().getServer(),List.of(ref(node,Direction.WEST),ref(add,Direction.EAST)));
-        net.foundations.pl4.compat.PortAssertions.check(from.getItem(0).isEmpty()&&to.getItem(0).getCount()==17,"Normal Node must feed an ADD Transfer Node");h.succeed();
+        net.foundations.pl4.compat.PortAssertions.check(from.getItem(0).isEmpty()&&to.getItem(0).getCount()==17,"Normal Node must feed an ADD Transfer Node");itemQuarantineChecks(ref(add,Direction.EAST));resourceQuarantineChecks(ref(add,Direction.EAST));
+        from.setItem(0,new ItemStack(Items.DIAMOND,5));part(add,Direction.EAST).resourceTransferFault="Interrupted provider mutation";
+        TransferEngine.run(h.getLevel().getServer(),List.of(ref(node,Direction.WEST),ref(add,Direction.EAST)));
+        if(from.getItem(0).getCount()!=5||to.getItem(0).getCount()!=17)throw new IllegalStateException("Cycle fence must exclude a quarantined driver");
+        part(add,Direction.EAST).resourceTransferFault="";part(node,Direction.WEST).resourceTransferFault="Unresolved passive endpoint";
+        TransferEngine.run(h.getLevel().getServer(),List.of(ref(node,Direction.WEST),ref(add,Direction.EAST)));
+        if(from.getItem(0).getCount()!=5||to.getItem(0).getCount()!=17)throw new IllegalStateException("Cycle fence must exclude a quarantined passive endpoint");
+        part(node,Direction.WEST).resourceTransferFault="";
+        TransferEngine.run(h.getLevel().getServer(),List.of(ref(node,Direction.WEST),ref(add,Direction.EAST)));
+        if(!from.getItem(0).isEmpty()||to.getItem(0).getCount()!=22)throw new IllegalStateException("Healthy endpoint resumes without rebuilding the plan");wirelessHandoffQuarantine(ref(node,Direction.WEST));h.succeed();
     }
 
     @GameTest(template="empty")
@@ -93,7 +102,12 @@ public final class R16GameTests {
         net.foundations.pl4.compat.PortAssertions.check(from.getItem(0).getCount()==17&&to.getItem(0).isEmpty()&&source.pendingItem.isEmpty(),"Different channels cannot extract or deliver");
         sink.inputChannel="ore";TransferEngine.run(h.getLevel().getServer(),plan);
         net.foundations.pl4.compat.PortAssertions.check(from.getItem(0).isEmpty()&&to.getItem(0).getCount()==17,"Matching live channel works without rebuilding plan");
+
+        source.resourceTransferFault="Interrupted fluid insertion";source.pendingFluid=new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,725);
+        source.itemTransferFault="Interrupted item insertion";source.pendingItem=new ItemStack(Items.DIAMOND,4096);
         var restored=Part.load(source.save(h.getLevel().registryAccess(),false),h.getLevel().registryAccess());
+        if(!ItemTransferSafety.blocked(restored)||restored.pendingItem.getCount()!=4096||restored.routeEditable())throw new IllegalStateException("Item quarantine/count must survive native save reload");
+        if(!ResourceTransferSafety.blocked(restored)||restored.pendingFluid.getAmount()!=725||restored.energyRouteEditable())throw new IllegalStateException("Resource quarantine survives native reload");
         net.foundations.pl4.compat.PortAssertions.check(restored.outputChannel.equals("ore")&&restored.inputChannel.isEmpty(),"Directional channels persist");h.succeed();
     }
 
@@ -314,4 +328,68 @@ public final class R16GameTests {
         emitter.owner=OWNER;net.foundations.pl4.compat.PortAssertions.check(ComponentLinks.add(f.player(),f.host(),receiver,link),"Owned matching emitter can be selected");h.succeed();
     }
 
+
+    private static void itemQuarantineChecks(NetworkEngine.Ref owner){
+        Part p=owner.part();p.pendingItem=new ItemStack(Items.DIAMOND,8);int[] calls={0};
+        boolean failed=false;
+        try{ItemTransferSafety.insert(owner,p.pendingItem.copy(),()->{calls[0]++;throw new IllegalStateException("provider after mutation");});}catch(IllegalStateException expected){failed=true;}
+        if(!failed||!ItemTransferSafety.blocked(p)||calls[0]!=1)throw new IllegalStateException("Uncertain insertion must persist quarantine");
+        try{ItemTransferSafety.insert(owner,p.pendingItem.copy(),()->{calls[0]++;return ItemStack.EMPTY;});throw new AssertionError("Quarantine was replayed");}catch(IllegalStateException expected){}
+        if(calls[0]!=1)throw new IllegalStateException("Quarantined provider must not be called again");
+        p.itemTransferFault="";p.pendingItem=ItemStack.EMPTY;
+        try{ItemTransferSafety.extract(owner,new ItemStack(Items.DIAMOND,8),8,()->new ItemStack(Items.EMERALD,8));throw new AssertionError("Wrong variant accepted");}catch(IllegalStateException expected){}
+        if(!ItemTransferSafety.blocked(p)||p.pendingItem.getItem()!=Items.EMERALD||p.pendingItem.getCount()!=8)throw new IllegalStateException("Unexpected extraction retained without forwarding");
+        p.itemTransferFault="";p.pendingItem=new ItemStack(Items.DIAMOND,8);
+        try{ItemTransferSafety.insert(owner,p.pendingItem.copy(),()->new ItemStack(Items.EMERALD,1));throw new AssertionError("Malformed remainder accepted");}catch(IllegalStateException expected){}
+        if(!ItemTransferSafety.blocked(p))throw new IllegalStateException("Invalid actual remainder must stay quarantined");
+        p.itemTransferFault="";
+        ItemStack refused=ItemTransferSafety.insert(owner,p.pendingItem.copy(),()->p.pendingItem.copy());
+        if(refused.getCount()!=8)throw new IllegalStateException("Healthy refusal loses escrow");ItemTransferSafety.completed(owner);
+        if(ItemTransferSafety.blocked(p)||p.pendingItem.getCount()!=8)throw new IllegalStateException("Healthy refusal must allow a later retry");
+        p.pendingItem=ItemStack.EMPTY;p.itemEscrowCount=0;
+    }
+
+    private static void resourceQuarantineChecks(NetworkEngine.Ref owner){
+        Part p=owner.part();p.pendingFluid=new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,8);int[] calls={0};
+        try{ResourceTransferSafety.insertFluid(owner,p.pendingFluid.copy(),()->{calls[0]++;throw new IllegalStateException("fluid provider mutated");});throw new AssertionError("Missing fluid failure");}catch(IllegalStateException expected){}
+        if(!ResourceTransferSafety.blocked(p)||p.routeEditable())throw new IllegalStateException("Uncertain fluid insertion must remain fenced");
+        try{ResourceTransferSafety.insertFluid(owner,p.pendingFluid.copy(),()->{calls[0]++;return 8;});throw new AssertionError("Replayed fluid");}catch(IllegalStateException expected){}
+        if(calls[0]!=1)throw new IllegalStateException("Quarantined fluid callback replayed");
+        p.resourceTransferFault="";int refused=ResourceTransferSafety.insertFluid(owner,p.pendingFluid.copy(),()->0);ResourceTransferSafety.completed(owner);
+        if(refused!=0||ResourceTransferSafety.blocked(p)||p.pendingFluid.getAmount()!=8)throw new IllegalStateException("Healthy fluid refusal must be retryable");
+        try{ResourceTransferSafety.extractFluid(owner,p.pendingFluid.copy(),()->new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.LAVA,8));throw new AssertionError("Wrong fluid accepted");}catch(IllegalStateException expected){}
+        if(!ResourceTransferSafety.blocked(p)||p.pendingFluid.getFluid()!=net.minecraft.world.level.material.Fluids.LAVA)throw new IllegalStateException("Unexpected fluid variant must be retained but not forwarded");
+        p.resourceTransferFault="";
+        try{ResourceTransferSafety.insertFluid(owner,p.pendingFluid.copy(),()->9);throw new AssertionError("Over-reported fluid insertion accepted");}catch(IllegalStateException expected){}
+        if(!ResourceTransferSafety.blocked(p))throw new IllegalStateException("Invalid fluid insertion stays quarantined");
+        p.resourceTransferFault="";p.pendingFluid=net.minecraftforge.fluids.FluidStack.EMPTY;p.pendingEnergy=8;
+        try{ResourceTransferSafety.insertEnergy(owner,8,()->{calls[0]++;throw new IllegalStateException("FE provider mutated");});throw new AssertionError("Missing FE failure");}catch(IllegalStateException expected){}
+        try{ResourceTransferSafety.insertEnergy(owner,8,()->{calls[0]++;return 8;});throw new AssertionError("Replayed FE");}catch(IllegalStateException expected){}
+        if(calls[0]!=2||!ResourceTransferSafety.blocked(p))throw new IllegalStateException("Uncertain FE must not replay");
+        p.resourceTransferFault="";
+        try{ResourceTransferSafety.extractEnergy(owner,8,()->9);throw new AssertionError("Over-extraction accepted");}catch(IllegalStateException expected){}
+        if(!ResourceTransferSafety.blocked(p)||p.pendingEnergy!=9)throw new IllegalStateException("Over-extracted FE remains quarantined");
+        p.resourceTransferFault="";p.pendingEnergy=0;
+        if(ResourceTransferSafety.insertEnergy(owner,8,()->0)!=0)throw new IllegalStateException("Refusal changed amount");ResourceTransferSafety.completed(owner);
+        if(ResourceTransferSafety.blocked(p))throw new IllegalStateException("Healthy FE refusal must be retryable");
+    }
+
+    private static void wirelessHandoffQuarantine(NetworkEngine.Ref owner){
+        Part p=owner.part();ItemStack hand=new ItemStack(Items.DIAMOND,19);int[] actual={0};
+        try{WirelessItemTransfers.deposit(owner,hand,new ItemStack(Items.DIAMOND,7),sent->{actual[0]+=sent.getCount();throw new IllegalStateException("Destination mutated before failure");});throw new AssertionError("Missing deposit failure");}catch(IllegalStateException expected){}
+        if(hand.getCount()!=12||actual[0]!=7||p.pendingItem.getCount()!=7||!ItemTransferSafety.blocked(p))throw new IllegalStateException("Uncertain deposit must remove spendable offhand items and quarantine the node");
+        try{WirelessItemTransfers.deposit(owner,hand,new ItemStack(Items.DIAMOND,7),sent->{actual[0]+=sent.getCount();return ItemStack.EMPTY;});throw new AssertionError("Replayed wireless deposit");}catch(IllegalStateException expected){}
+        if(actual[0]!=7)throw new IllegalStateException("Quarantined wireless deposit cannot replay");
+        p.itemTransferFault="";p.pendingItem=ItemStack.EMPTY;p.itemEscrowCount=0;
+        int refused=WirelessItemTransfers.deposit(owner,hand,new ItemStack(Items.DIAMOND,7),sent->sent);
+        if(refused!=0||hand.getCount()!=12||!p.pendingItem.isEmpty()||ItemTransferSafety.blocked(p))throw new IllegalStateException("Healthy wireless refusal must return the staged hand items");
+        ItemStack fullHand=new ItemStack(Items.DIAMOND,7);
+        if(WirelessItemTransfers.deposit(owner,fullHand,fullHand.copy(),sent->sent)!=0||fullHand.getCount()!=7||fullHand.getItem()!=Items.DIAMOND)throw new IllegalStateException("Complete offhand staging must restore a healthy refusal");
+        int moved=WirelessItemTransfers.deposit(owner,hand,new ItemStack(Items.DIAMOND,7),sent->ItemStack.EMPTY);
+        if(moved!=7||hand.getCount()!=5||!p.pendingItem.isEmpty())throw new IllegalStateException("Valid wireless deposit settles exactly once");
+        p.pendingItem=new ItemStack(Items.DIAMOND,8);
+        try{WirelessItemTransfers.deliver(owner,sent->{actual[0]+=sent.getCount();throw new IllegalStateException("Player inventory mutated before failure");});throw new AssertionError("Missing delivery failure");}catch(IllegalStateException expected){}
+        if(!ItemTransferSafety.blocked(p)||p.pendingItem.getCount()!=8||actual[0]!=15)throw new IllegalStateException("Uncertain player delivery must remain fenced");
+        p.itemTransferFault="";p.pendingItem=ItemStack.EMPTY;p.itemEscrowCount=0;
+    }
 }
