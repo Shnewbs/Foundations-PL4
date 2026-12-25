@@ -1,6 +1,6 @@
 # Foundations PL4 Field Guide
 
-Minecraft 1.21.1 / NeoForge / Foundations PL4 0.2.0-rc.1-dev
+Minecraft 1.21.1 / NeoForge / Foundations PL4 0.2b.2
 
 ## Welcome to Foundations PL4
 
