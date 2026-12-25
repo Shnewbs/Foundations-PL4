@@ -9,7 +9,7 @@ and native sapphire generation. This is not the reduced legacy transport subset.
 Build: `bash gradlew --no-daemon clean build`.
 Native acceptance: `python3 tools/verify_installed117.py` in a disposable checkout.
 
-The 201 scenarios execute on installed Forge in a combined test-only module to avoid
+The 203 scenarios execute on installed Forge in a combined test-only module to avoid
 JPMS split packages. Every production class/resource entry is compared with the standalone
 runtime. A second independent startup and shutdown uses only the exact production JAR,
 without any test classes or test-mode property. Test JARs are never release runtime assets.

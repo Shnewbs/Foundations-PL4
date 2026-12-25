@@ -35,8 +35,8 @@ def main():
     text=(logs/'installed-scenarios.log').read_text(errors='replace');print(text[-18000:],flush=True)
     if result.returncode:raise ValueError('Scenario server returned '+str(result.returncode))
     report=json.loads((work/'port-scenarios.json').read_text())
-    if report['minecraft']!=MC or (report['total'],report['passed'],report['failed'])!=(201,201,0):raise ValueError('Native failures: '+str(report))
-    if 'PL4 SCENARIOS SUCCESS: All 201 required native scenarios passed' not in text:raise ValueError('Missing scenario completion marker')
+    if report['minecraft']!=MC or (report['total'],report['passed'],report['failed'])!=(203,203,0):raise ValueError('Native failures: '+str(report))
+    if 'PL4 SCENARIOS SUCCESS: All 203 required native scenarios passed' not in text:raise ValueError('Missing scenario completion marker')
     if not re.search(r'Starting minecraft server version 1\.17\.1\b',text,re.I):raise ValueError('Native target mismatch')
     shutil.copyfile(work/'port-scenarios.json',logs/'port-scenarios.json')
     # Recreate the mods directory to enforce a production-only launch.
@@ -59,13 +59,13 @@ def main():
     boot=smoke.read_text(errors='replace');print(boot[-5000:])
     if 'PL4 SCENARIO START' in boot or 'Stopping server' not in boot:raise ValueError('Invalid production-only boot/shutdown')
     if sha(prod)!=sha(installed):raise ValueError('Installed runtime bytes changed')
-    summary={'minecraft':MC,'forge':FORGE,'version':version,'java':17,'native_total':201,'native_passed':201,'native_failed':0,
+    summary={'minecraft':MC,'forge':FORGE,'version':version,'java':17,'native_total':203,'native_passed':203,'native_failed':0,
         'harness':'Combined test-only JPMS module; all production class/resource bytes compared against the standalone runtime',
         'production_entries_compared':compared,'production_only_boot_and_shutdown':'PASS','runtime_sha256':sha(prod),
         'test_artifact_sha256':sha(tests),'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip(),
         'client_visuals':'PENDING','installed_optional_apis':'PENDING','multiplayer':'PENDING','further_api_testing_required':True}
     (logs/'installed-summary.json').write_text(json.dumps(summary,indent=2)+'\n')
-    print('PASS all 201 installed native scenarios, identical production entries and independent production-only boot/shutdown')
+    print('PASS all 203 installed native scenarios, identical production entries and independent production-only boot/shutdown')
 if __name__=='__main__':
     try:main()
     except (OSError,ValueError,KeyError,subprocess.SubprocessError,zipfile.BadZipFile) as error:sys.exit('INSTALLED 1.17.1 VALIDATION FAILED: '+str(error))
