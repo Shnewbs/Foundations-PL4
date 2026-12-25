@@ -35,7 +35,7 @@ class PublisherPolicy1204(unittest.TestCase):
     def test_native_java_and_game_test_count_preserved(self):
         self.assertIn("java-version: '17'", self.native)
         self.assertIn("clean build runGameTestServer", self.native)
-        self.assertIn("All 199 required tests passed", self.native)
+        self.assertIn("All 201 required tests passed", self.native)
         self.assertIn("retention-days: 14", self.native)
         self.assertIn("            build/libs/", self.native)
 
