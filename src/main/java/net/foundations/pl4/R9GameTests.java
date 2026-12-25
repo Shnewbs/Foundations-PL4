@@ -410,4 +410,19 @@ public final class R9GameTests {
         h.assertTrue(value==5,"Nodes on both halves of a copper chest count it once: "+value);
         h.succeed();
     }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void typedTextSurvivesRebuild(GameTestHelper h){
+        var drafts=new net.foundations.pl4.core.FieldDrafts();
+        h.assertTrue(drafts.show("metric","").isEmpty()&&drafts.show("label","Tank").equals("Tank"),"Fields start with saved values");
+        drafts.capture("metric","storage");drafts.capture("label","Tank");
+        h.assertTrue(drafts.show("metric","").equals("storage"),"Typed text survives a rebuild");
+        h.assertTrue(drafts.show("label","Renamed").equals("Renamed"),"Untouched fields follow the saved value");
+        drafts.show("metric","storage");drafts.capture("metric","storage");
+        h.assertTrue(drafts.show("metric","capacity").equals("capacity"),"Applied text is no longer a draft");
+        drafts.capture("metric","");
+        h.assertTrue(drafts.show("metric","capacity").isEmpty(),"Clearing a field is kept too");
+        drafts.forget("metric");
+        h.assertTrue(drafts.show("metric","capacity").equals("capacity"),"A forgotten draft shows the saved value");
+        h.succeed();
+    }
 }
