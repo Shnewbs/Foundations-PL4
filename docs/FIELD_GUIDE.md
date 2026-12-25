@@ -1,6 +1,6 @@
 # Foundations PL4 Field Guide
 
-Minecraft 26.4.1 / NeoForge / Foundations PL4 0.2a-port.2
+Minecraft 26.4.1 / NeoForge / Foundations PL4 0.2b.2
 
 ## Welcome to Foundations PL4
 

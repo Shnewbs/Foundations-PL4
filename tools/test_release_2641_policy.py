@@ -14,6 +14,13 @@ class ExactTargetReleaseTests(unittest.TestCase):
         self.assertEqual(self.check(port,ref=ref),"0.2a-port.1")
         for d in (dict(release_channel="beta"),dict(release_channel="development"),dict(minecraft="26.3")):
             with self.subTest(d=d),self.assertRaises(ValueError):self.check(dict(port,**d),ref=ref)
+    def test_beta_needs_explicit_approval(self):
+        beta=dict(self.ok,version="0.2b.2",beta_publication_approved=True,rc_publication_cleared=False)
+        ref="refs/tags/mc26.4.1-v0.2b.2"
+        self.assertEqual(self.check(beta,ref=ref),"0.2b.2")
+        for d in (dict(beta_publication_approved=False),dict(beta_publication_approved="true"),
+                  dict(release_channel="development"),dict(minecraft="1.21.1")):
+            with self.subTest(d=d),self.assertRaises(ValueError):self.check(dict(beta,**d),ref=ref)
     def test_dev_stable_nightly(self):
         for v in ("0.2.0-rc.1-dev","1.0.0","1.0.0-nightly"):
             with self.subTest(v=v),self.assertRaises(ValueError):self.check(dict(self.ok,version=v))

@@ -10,7 +10,11 @@ def eligible(status,event,ref,sha,head):
         raise ValueError("Invalid version")
     if re.search(r"(?:^|[._-])(dev|nightly|snapshot)(?:$|[._-])",version,re.I):
         raise ValueError("Development source")
-    if re.fullmatch(r"\d+\.\d+a-port\.\d+",version):
+    if re.fullmatch(r"\d+\.\d+b\.\d+",version):
+        # Ordinary beta, approved by the owner for this exact source. Not an RC clearance.
+        if status.get("release_channel")!="beta" or status.get("beta_publication_approved") is not True:
+            raise ValueError("Exact-source beta approval absent")
+    elif re.fullmatch(r"\d+\.\d+a-port\.\d+",version):
         # Same maturity rule as every earlier first port: alpha after native gates. Never an RC.
         if status.get("release_channel")!="alpha":
             raise ValueError("Port previews must be marked alpha")
