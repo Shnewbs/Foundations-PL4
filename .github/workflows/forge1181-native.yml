@@ -36,12 +36,12 @@ jobs:
           mkdir -p verification-logs
           git archive --format=zip --output=verification-logs/checked-source.zip HEAD
           git rev-parse HEAD > verification-logs/SOURCE_COMMIT.txt
-      - name: Compile and run 203 exact-target native tests
+      - name: Compile and run 206 exact-target native tests
         shell: bash
         run: |
           set -euo pipefail
           bash gradlew --no-daemon --console=plain clean build runGameTestServer 2>&1 | tee verification-logs/native.log
-          grep -F 'All 203 required tests passed' verification-logs/native.log
+          grep -F 'All 206 required tests passed' verification-logs/native.log
       - name: Release only the exact passing Minecraft version
         shell: bash
         env:
