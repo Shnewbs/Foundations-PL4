@@ -13,7 +13,7 @@ def main():
     if not evidence.is_file():
         raise ValueError('Native installed GameTests have not passed')
     summary = json.loads(evidence.read_text())
-    if (summary['native_total'], summary['native_passed'], summary['native_failed']) != (191, 191, 0):
+    if (summary['native_total'], summary['native_passed'], summary['native_failed']) != (199, 199, 0):
         raise ValueError('Native installed GameTests are incomplete')
     name = 'FoundationsPL4-1.19-' + summary['version'] + '.jar'
     runtime = ROOT / 'build/libs' / name
