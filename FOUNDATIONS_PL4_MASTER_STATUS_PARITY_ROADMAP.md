@@ -1,3 +1,27 @@
+### December 24, 2026 — bug fixes and PL2 features on every modern branch (unreleased)
+
+Development source only: no release or CurseForge file contains this work. It is on `main` and every `mc/` branch from 1.14.4 to 26.4.1 except 1.13.2, which still does not compile. 1.12.2 and 1.6.4 build from separate code without these features.
+
+**Fixed**
+
+- Readers and Wireless Storage counted a hopper, dispenser or double copper chest once per connected Node (NeoForge branches).
+- Unapplied text in part settings and the Wireless Storage search was lost when the screen refreshed.
+- The Wireless Monitor ignored `wirelessEnabled=false` and `crossDimensionWireless=false`.
+- Display editor: Delete with nothing selected cleared redo; a rejected edit left an empty undo step.
+- An expired Wireless Storage session froze its screen; a Monitor with a missing target said nothing.
+- Entity links on the creative item, redstone reads and strong power, placement on replaceable plants, stuck device statuses.
+
+**Ported from PL2**
+
+- Click a CUSTOM display to take or store items, or to fill or empty a bucket.
+- Page buttons on display grids that overflow. Existing grids need **Page buttons** switched on.
+- Operator Info mode: sneak-right-click away from PL4 parts.
+- Signaller true/false match modes, Redstone Receiver any/all on/off modes, Redstone Node output, sapphire ore experience.
+
+**Evidence:** native GameTests pass on every one of these branches: 26.4.1 216, 26.3 and 26.1.2 215, `main` 231, 1.21.1 206, 1.19–1.20.4 204, 1.17.1–1.18.2 206, 1.16.5 204, 1.16.2 208, 1.16.1/1.16.3/1.16.4 206, 1.14.4 and 1.15.2 207. Item clicks, grid paging, Info mode and kept text were also checked in a 26.4.1 development client.
+
+**Not checked:** a game client on any other version, multiplayer, and real modded tanks or inventories. The undo fix is compile-checked only. RC clearance is unchanged.
+
 ### December 24, 2026 — 26.4.1 alpha released; 26.x network fix
 
 Minecraft 26.4.1 is ported on `mc/26.4.1` and released as the alpha [mc26.4.1-v0.2a-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2a-port.2) (CurseForge file 10586778). It passed 202/202 native GameTests and a development client check.
