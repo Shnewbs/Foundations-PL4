@@ -30,9 +30,9 @@ class PublisherSafety1162(unittest.TestCase):
                       'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'):
             self.assertIn(token, self.native)
 
-    def test_native_conversion_and_exact_203_checks(self):
+    def test_native_conversion_and_exact_205_checks(self):
         for token in ("clean build", "tools/java8/runtime.py native",
-                      "report['total']==203", "report['passed']==203", "report['failed']==0"):
+                      "report['total']==205", "report['passed']==205", "report['failed']==0"):
             self.assertIn(token, self.native)
 
     def test_pinned_launcher_production_smoke_retained(self):
