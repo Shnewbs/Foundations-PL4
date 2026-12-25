@@ -27,7 +27,7 @@ public final class WirelessStorage {
     private record Rate(int tick,int count){}
     private static final Map<ServerPlayerEntity,Session> SESSIONS=new WeakHashMap<>();
     private static final Map<ServerPlayerEntity,Rate> RATES=new WeakHashMap<>();
-    private static HostEntity anchor(ServerPlayerEntity player,Part.Link binding){
+    static HostEntity anchor(ServerPlayerEntity player,Part.Link binding){
         if(player.isSpectator()||binding==null||binding.part()==null||binding.entity()!=null||!PLConfig.WIRELESS.get()||!PLConfig.TRANSFERS.get())return null;
         if(!PLConfig.CROSS_DIMENSION.get()&&!player.level.dimension().location().toString().equals(binding.dimension()))return null;
         var server=player.getLevel().getServer();if(!NetworkEngine.loaded(server,binding))return null;
