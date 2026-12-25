@@ -29,7 +29,9 @@ public final class ToolItem extends Item {
     static boolean infoMode(ItemStack stack){var data=net.foundations.pl4.compat.PortData.get(stack,DataComponents.CUSTOM_DATA);return data!=null&&data.contains("pl_info");}
     private static void toggleInfo(ItemStack stack){boolean on=!infoMode(stack);CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{if(on)t.putBoolean("pl_info",true);else t.remove("pl_info");});}
     static String info(Part part,int[] network){
-        String text=part.kind.id.replace('_',' ')+(part.label.isEmpty()?"":" \""+part.label+"\"")+" · "+(network[0]==0?"no network":network[0]+" blocks, "+network[1]+" parts");
+        String text=new ItemStack(FoundationsPL4.PART_ITEMS.get(part.kind).get()).getHoverName().getString()+(part.label.isEmpty()?"":" \""+part.label+"\"");
+        // Displays read a network without belonging to one, so a size would always be their own.
+        if(!part.kind.display())text+=" · "+(network[0]==0?"no network":network[0]+(network[0]==1?" block, ":" blocks, ")+network[1]+(network[1]==1?" part":" parts"));
         return text+(part.signal>0?" · signal "+part.signal:"")+(part.status.isEmpty()?"":" · "+part.status);
     }
     private static void save(ItemStack stack,Part.Link link){CustomData.update(DataComponents.CUSTOM_DATA,stack,t->t.put("pl_link",link.save()));}
