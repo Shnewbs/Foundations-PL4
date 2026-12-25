@@ -21,6 +21,10 @@ public final class ToolItem extends Item {
     private final Mode mode;
     public ToolItem(Mode m,Properties p){super(p);mode=m;}
     static Part.Link link(ItemStack stack){var data=stack.get(DataComponents.CUSTOM_DATA);return data==null||!data.contains("pl_link")?null:Part.Link.load(data.copyTag().getCompound("pl_link").orElseGet(CompoundTag::new));}
+    /** The Wireless Monitor follows the same server switches as Wireless Storage. */
+    static boolean monitorAllowed(ServerPlayer player,Part.Link link){
+        return PLConfig.WIRELESS.get()&&(PLConfig.CROSS_DIMENSION.get()||player.level().dimension().identifier().toString().equals(link.dimension()));
+    }
     private static void save(ItemStack stack,Part.Link link){CustomData.update(DataComponents.CUSTOM_DATA,stack,t->t.put("pl_link",link.save()));}
     @Override public InteractionResult useOn(UseOnContext c){
         if(!(c.getPlayer() instanceof ServerPlayer player))return InteractionResult.SUCCESS;
@@ -82,7 +86,8 @@ public final class ToolItem extends Item {
             else if(mode==Mode.STORAGE)WirelessStorage.open(sp,hand);
             else if(mode==Mode.MONITOR){
                 Part.Link link=link(stack);boolean opened=false;
-                if(link!=null&&NetworkEngine.loaded(sp.level().getServer(),link)){
+                if(link!=null&&!monitorAllowed(sp,link))sp.sendOverlayMessage(Component.literal("This server does not allow that wireless link"));
+                else if(link!=null&&NetworkEngine.loaded(sp.level().getServer(),link)){
                     var world=NetworkEngine.level(sp.level().getServer(),link);
                     if(world.getBlockEntity(link.pos()) instanceof HostEntity host&&host.canEdit(player)){
                         Part target=host.parts.values().stream().filter(p->p.identity.equals(link.part())).findFirst().orElse(null);if(target!=null){PLPackets.open(sp,host,target);opened=true;}

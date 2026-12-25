@@ -425,4 +425,19 @@ public final class R9GameTests {
         h.assertTrue(drafts.show("metric","capacity").equals("capacity"),"A forgotten draft shows the saved value");
         h.succeed();
     }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void monitorFollowsWirelessSettings(GameTestHelper h){
+        var host=display(h,2,Kind.DISPLAY);var user=player(h,host,true);
+        Part.Link near=new Part.Link(user.level().dimension().identifier().toString(),host.getBlockPos(),Direction.UP,null,null),far=new Part.Link("minecraft:pl4_elsewhere",host.getBlockPos(),Direction.UP,null,null);
+        boolean wireless=PLConfig.WIRELESS.get(),cross=PLConfig.CROSS_DIMENSION.get();
+        try{
+            PLConfig.WIRELESS.set(true);PLConfig.CROSS_DIMENSION.set(true);
+            h.assertTrue(ToolItem.monitorAllowed(user,near)&&ToolItem.monitorAllowed(user,far),"Default settings allow both links");
+            PLConfig.CROSS_DIMENSION.set(false);
+            h.assertTrue(ToolItem.monitorAllowed(user,near)&&!ToolItem.monitorAllowed(user,far),"Only the player's dimension stays reachable");
+            PLConfig.WIRELESS.set(false);
+            h.assertTrue(!ToolItem.monitorAllowed(user,near),"Wireless off also stops the Monitor");
+        }finally{PLConfig.WIRELESS.set(wireless);PLConfig.CROSS_DIMENSION.set(cross);}
+        h.succeed();
+    }
 }
