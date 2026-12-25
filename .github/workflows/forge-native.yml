@@ -96,8 +96,8 @@ jobs:
           from pathlib import Path
           import json
           result=json.loads(Path('verification-logs/port-scenarios.json').read_text())
-          assert result['minecraft']=='1.14.4' and result['total']==204 and result['passed']==204 and result['failed']==0,result
-          print('PASS 204 isolated target scenarios')
+          assert result['minecraft']=='1.14.4' and result['total']==207 and result['passed']==207 and result['failed']==0,result
+          print('PASS 207 isolated target scenarios')
           PY
       - name: Capture mapped Forge 28 API contracts
         if: always()

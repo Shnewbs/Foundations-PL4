@@ -16,6 +16,7 @@ import net.foundations.pl4.compat.PacketDistributor;
 public final class WirelessStorageScreen extends net.foundations.pl4.compat.PortScreen {
     private record Row(int slot,String name,long count){}
     private final List<Row> rows=new ArrayList<>();
+    private final net.foundations.pl4.core.FieldDrafts drafts=new net.foundations.pl4.core.FieldDrafts();
     private UUID token;private int page,slots,endpoints,left,top,w,panelHeight,rowPitch;private boolean limited;private String query="",sort="NAME";private EditBox search;private String status="";private boolean closed,busy;
     public WirelessStorageScreen(CompoundNBT tag){super(new net.minecraft.util.text.StringTextComponent("Wireless Storage"));read(tag);}
     private void read(CompoundNBT tag){
@@ -27,7 +28,8 @@ public final class WirelessStorageScreen extends net.foundations.pl4.compat.Port
     @Override protected void init(){
         w=Math.min(420,width-12);left=(width-w)/2;panelHeight=Math.min(254,height-12);top=(height-panelHeight)/2;
         rowPitch=Math.min(23,Math.max(18,(panelHeight-114)/WirelessStorage.PAGE_SIZE));
-        search=new EditBox(font,left+10,top+43,w-174,20,new net.minecraft.util.text.StringTextComponent("Search items"));search.setMaxLength(64);search.setValue(query);addRenderableWidget(search);
+        if(search!=null)drafts.capture("search",search.getValue());
+        search=new EditBox(font,left+10,top+43,w-174,20,new net.minecraft.util.text.StringTextComponent("Search items"));search.setMaxLength(64);search.setValue(drafts.show("search",query));addRenderableWidget(search);
         button("Search",left+w-158,top+43,62,()->send("search",0,0));
         button(sort.equals("COUNT")?"By count":"By name",left+w-90,top+43,80,()->{sort=sort.equals("NAME")?"COUNT":"NAME";send("search",0,0);});
         for(int i=0;i<rows.size();i++){Row row=rows.get(i);int y=top+73+i*rowPitch;button("1",left+w-88,y,32,()->send("withdraw",row.slot(),1)).active=!closed&&row.count()>0;button("64",left+w-52,y,40,()->send("withdraw",row.slot(),64)).active=!closed&&row.count()>0;}
