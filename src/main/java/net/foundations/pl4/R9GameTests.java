@@ -332,4 +332,82 @@ public final class R9GameTests {
             node.owner=UUID.randomUUID();h.assertTrue(!DisplayActions.activate(user,host,p)&&user.getMainHandItem().getCount()==5,"Foreign Nodes are never used");h.succeed();
         });
     }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=100)
+    public static void gridPageButtonsTurnPages(GameTestHelper h){
+        var host=display(h,2,Kind.DISPLAY);var p=part(host);p.displayMode=DisplayElements.Mode.CUSTOM;var pos=host.getBlockPos();
+        VisualSamples samples=new VisualSamples();samples.item(new ItemStack(Items.STONE,1));samples.item(new ItemStack(Items.DIRT,2));samples.item(new ItemStack(Items.DIAMOND,3));samples.item(new ItemStack(Items.EMERALD,4));samples.item(new ItemStack(Items.COAL,5));samples.item(new ItemStack(Items.APPLE,6));samples.item(new ItemStack(Items.STICK,7));samples.item(new ItemStack(Items.PAPER,8));
+        var stored=samples.rows(h.getLevel().registryAccess(),true,128,0);
+        // A topology refresh clears hand-made rows, so settle it before every click.
+        Runnable refill=()->{DisplayNetworks.controller(host,p);p.rows.clear();p.rows.addAll(stored);};
+        var grid=spec(DisplayElements.Type.INVENTORY).bounds(new DisplayElements.Rect(50,15,90,50));p.elements.add(new Part.Element(grid));
+        var user=player(h,host,true);user.setPos(pos.getX()+.5,pos.getY()+.5-user.getEyeHeight(),pos.getZ()+3);user.setYRot(180);user.setXRot(0);
+        for(int expected:new int[]{3,6,6}){
+            refill.run();
+            h.assertTrue(DisplayActions.activate(user,host,p)&&p.elements.get(0).spec().offset()==expected,"Next page stops at the last page: "+p.elements.get(0).spec().offset());
+        }
+        refill.run();var pager=DisplayElements.pager(p.elements.get(0).spec(),p.rows);
+        h.assertTrue(pager.pages()==3&&pager.page()==2,"Eight items need three pages of three");
+        long icons=DisplayElements.plan(p.elements.get(0).spec(),p.rows).draws().stream().filter(d->d instanceof DisplayElements.Icon).count();
+        h.assertTrue(icons==2,"The last page shows the two remaining items: "+icons);
+        p.elements.set(0,new Part.Element(p.elements.get(0).spec().bounds(new DisplayElements.Rect(110,15,90,50))));
+        refill.run();
+        h.assertTrue(DisplayActions.activate(user,host,p)&&p.elements.get(0).spec().offset()==3,"The left third goes back");
+        while(p.rows.size()>3)p.rows.remove(p.rows.size()-1);
+        h.assertTrue(DisplayElements.pager(p.elements.get(0).spec(),p.rows)==null&&DisplayElements.plan(p.elements.get(0).spec(),p.rows).draws().stream().filter(d->d instanceof DisplayElements.Icon).count()==3,"A list that fits again is shown from the start");
+        h.succeed();
+    }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=100)
+    public static void displayBucketsMoveNetworkFluid(GameTestHelper h){
+        var host=display(h,3,Kind.DISPLAY);
+        Part reader=new Part(Kind.FLUID_READER,Direction.SOUTH,owner(h)),cable=new Part(Kind.DATA_CABLE,Direction.DOWN,owner(h));host.parts.put(reader.slot(),reader);host.parts.put(cable.slot(),cable);
+        BlockPos at=new BlockPos(2,2,2);h.setBlock(at,FoundationsPL4.HOST.get());HostEntity nodes=(HostEntity)h.getLevel().getBlockEntity(h.absolutePos(at));
+        Part node=new Part(Kind.NODE,Direction.WEST,owner(h)),wire=new Part(Kind.DATA_CABLE,Direction.DOWN,owner(h));nodes.parts.put(node.slot(),node);nodes.parts.put(wire.slot(),wire);
+        host.changed();nodes.changed();
+        h.runAtTickTime(45,()->{
+            var user=player(h,host,true);user.getInventory().clearContent();TestTank tank=new TestTank();var water=new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1);
+            user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.BUCKET,2));
+            String said=DisplayFluids.click(user,reader,water,ref->tank);int full=0;for(int i=0;i<36;i++)if(user.getInventory().getItem(i).getItem()==Items.WATER_BUCKET)full++;
+            h.assertTrue(tank.amount()==500&&full==1&&user.getMainHandItem().getCount()==1,"One bucket is filled from the network: "+said);
+            DisplayFluids.click(user,reader,water,ref->tank);
+            h.assertTrue(tank.amount()==500&&user.getMainHandItem().getItem()==Items.BUCKET,"Less than a bucket stays in the tank");
+            user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.WATER_BUCKET));DisplayFluids.click(user,reader,net.neoforged.neoforge.fluids.FluidStack.EMPTY,ref->tank);
+            h.assertTrue(tank.amount()==1500&&user.getMainHandItem().getItem()==Items.BUCKET,"A full bucket is emptied into the network");
+            user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.WATER_BUCKET));DisplayFluids.click(user,reader,net.neoforged.neoforge.fluids.FluidStack.EMPTY,ref->tank);
+            h.assertTrue(tank.amount()==1500&&user.getMainHandItem().getItem()==Items.WATER_BUCKET,"A tank without room takes nothing");
+            node.inputFilterMode="DENY";node.inputFilter="minecraft:water";TestTank empty=new TestTank();
+            empty.drain(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1500),TestTank.FluidAction.EXECUTE);DisplayFluids.click(user,reader,net.neoforged.neoforge.fluids.FluidStack.EMPTY,ref->empty);
+            h.assertTrue(empty.amount()==0,"Receive filters apply to buckets");
+            node.inputFilter="";empty.broken=true;DisplayFluids.click(user,reader,net.neoforged.neoforge.fluids.FluidStack.EMPTY,ref->empty);
+            h.assertTrue(node.pendingFluid.getAmount()==1000&&user.getMainHandItem().getItem()==Items.BUCKET&&ResourceTransferSafety.blocked(node),"A tank that fails halfway leaves the fluid in the Node, not in both places");
+            h.succeed();
+        });
+    }
+    private static final class TestTank implements net.foundations.pl4.compat.TransferAdapters.IFluidHandler {
+        int amount=1500;boolean broken;
+        public int getTanks(){return 1;}public int getTankCapacity(int i){return 1600;}
+        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int i){return amount==0?net.neoforged.neoforge.fluids.FluidStack.EMPTY:new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,amount);}
+        public int fill(net.neoforged.neoforge.fluids.FluidStack stack,FluidAction action){int n=Math.min(stack.getAmount(),1600-amount);if(action==FluidAction.EXECUTE){if(broken)throw new IllegalStateException("PL4 expected broken tank");amount+=n;}return n;}
+        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack stack,FluidAction action){int n=Math.min(stack.getAmount(),amount);if(action==FluidAction.EXECUTE)amount-=n;return n==0?net.neoforged.neoforge.fluids.FluidStack.EMPTY:new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,n);}
+        int amount(){return amount;}
+    }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void sharedContainersCountOnce(GameTestHelper h){
+        var host=display(h,3,Kind.DISPLAY);Part reader=new Part(Kind.INVENTORY_READER,Direction.SOUTH,owner(h));reader.mode="STORAGE";var ref=new NetworkEngine.Ref(host,reader);
+        BlockPos one=new BlockPos(1,1,1);h.setBlock(one,net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState().setValue(net.minecraft.world.level.block.HopperBlock.ENABLED,false));
+        ((net.minecraft.world.Container)h.getLevel().getBlockEntity(h.absolutePos(one))).setItem(0,new ItemStack(Items.DIAMOND,7));
+        String dimension=h.getLevel().dimension().identifier().toString();
+        var links=List.of(new Part.Link(dimension,h.absolutePos(one),Direction.UP,null,null),new Part.Link(dimension,h.absolutePos(one),Direction.NORTH,null,null));
+        double value=DataSampler.sample(h.getLevel().getServer(),ref,links,1).get(0).value();
+        h.assertTrue(value==7,"Two Nodes on one hopper count it once: "+value);
+        BlockPos left=new BlockPos(1,1,4),right=new BlockPos(2,1,4);
+        var chest=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("minecraft:waxed_copper_chest")).defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING,Direction.NORTH);
+        h.getLevel().setBlock(h.absolutePos(left),chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,net.minecraft.world.level.block.state.properties.ChestType.LEFT),2);
+        h.getLevel().setBlock(h.absolutePos(right),chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,net.minecraft.world.level.block.state.properties.ChestType.RIGHT),2);
+        var state=h.getLevel().getBlockState(h.absolutePos(left));h.assertTrue(h.absolutePos(left).relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state)).equals(h.absolutePos(right)),"The halves must be joined");
+        ((net.minecraft.world.Container)h.getLevel().getBlockEntity(h.absolutePos(left))).setItem(0,new ItemStack(Items.DIAMOND,5));
+        links=List.of(new Part.Link(dimension,h.absolutePos(left),Direction.UP,null,null),new Part.Link(dimension,h.absolutePos(right),Direction.UP,null,null));
+        value=DataSampler.sample(h.getLevel().getServer(),ref,links,1).get(0).value();
+        h.assertTrue(value==5,"Nodes on both halves of a copper chest count it once: "+value);
+        h.succeed();
+    }
 }
