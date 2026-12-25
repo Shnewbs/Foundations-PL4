@@ -256,7 +256,7 @@ A compatible cable centre can share a host with face components. Place a cable i
 
 ### OPERATOR
 
-Right-click a cable arm with the Operator to disable or re-enable that port. When permitted, the corresponding neighbor cable port is toggled too. Sneak-right-click removes one selected component; its settings and pending transfer state stay with its dropped item.
+Right-click a cable arm with the Operator to disable or re-enable that port. When permitted, the corresponding neighbor cable port is toggled too. Sneak-right-click removes one selected component; its settings and pending transfer state stay with its dropped item. Sneak-right-click away from PL4 parts to switch to Info mode: clicks then show a part's network size, signal and status without changing anything.
 
 ### BLOCKING AND OWNERSHIP
 

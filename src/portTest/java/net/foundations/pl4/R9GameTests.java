@@ -388,4 +388,54 @@ public final class R9GameTests {
         @Override public int fill(net.minecraftforge.fluids.FluidStack stack,FluidAction action){if(broken&&action.execute())throw new IllegalStateException("PL4 expected broken tank");return super.fill(stack,action);}
         int amount(){return getFluidAmount();}
     }
+    @GameTest(batch=FoundationsPL4.ID,template="empty")
+    public static void typedTextSurvivesRebuild(GameTestHelper h){
+        var drafts=new net.foundations.pl4.core.FieldDrafts();
+        h.assertTrue(drafts.show("metric","").isEmpty()&&drafts.show("label","Tank").equals("Tank"),"Fields start with saved values");
+        drafts.capture("metric","storage");drafts.capture("label","Tank");
+        h.assertTrue(drafts.show("metric","").equals("storage"),"Typed text survives a rebuild");
+        h.assertTrue(drafts.show("label","Renamed").equals("Renamed"),"Untouched fields follow the saved value");
+        drafts.show("metric","storage");drafts.capture("metric","storage");
+        h.assertTrue(drafts.show("metric","capacity").equals("capacity"),"Applied text is no longer a draft");
+        drafts.capture("metric","");
+        h.assertTrue(drafts.show("metric","capacity").isEmpty(),"Clearing a field is kept too");
+        drafts.forget("metric");
+        h.assertTrue(drafts.show("metric","capacity").equals("capacity"),"A forgotten draft shows the saved value");
+        h.succeed();
+    }
+    @GameTest(batch=FoundationsPL4.ID,template="empty")
+    public static void monitorFollowsWirelessSettings(GameTestHelper h){
+        var host=display(h,2,Kind.DISPLAY);var user=player(h,host,true);
+        Part.Link near=new Part.Link(user.level().dimension().location().toString(),host.getBlockPos(),Direction.UP,null,null),far=new Part.Link("minecraft:pl4_elsewhere",host.getBlockPos(),Direction.UP,null,null);
+        boolean wireless=PLConfig.WIRELESS.get(),cross=PLConfig.CROSS_DIMENSION.get();
+        try{
+            PLConfig.WIRELESS.set(true);PLConfig.CROSS_DIMENSION.set(true);
+            h.assertTrue(ToolItem.monitorAllowed(user,near)&&ToolItem.monitorAllowed(user,far),"Default settings allow both links");
+            PLConfig.CROSS_DIMENSION.set(false);
+            h.assertTrue(ToolItem.monitorAllowed(user,near)&&!ToolItem.monitorAllowed(user,far),"Only the player's dimension stays reachable");
+            PLConfig.WIRELESS.set(false);
+            h.assertTrue(!ToolItem.monitorAllowed(user,near),"Wireless off also stops the Monitor");
+        }finally{PLConfig.WIRELESS.set(wireless);PLConfig.CROSS_DIMENSION.set(cross);}
+        h.succeed();
+    }
+    @GameTest(batch=FoundationsPL4.ID,template="empty")
+    public static void operatorInfoModeOnlyReads(GameTestHelper h){
+        var host=display(h,2,Kind.DISPLAY);var user=player(h,host,true);var pos=host.getBlockPos();int parts=host.parts.size();
+        ItemStack tool=new ItemStack(FoundationsPL4.item("operator"));user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,tool);
+        user.setShiftKeyDown(true);
+        try{
+            tool.getItem().use(h.getLevel(),user,net.minecraft.world.InteractionHand.MAIN_HAND);
+            h.assertTrue(ToolItem.infoMode(tool),"Sneak-use switches to Info");
+            tool.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(user,net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),Direction.UP,pos,false)));
+            h.assertTrue(host.parts.size()==parts,"Info mode never removes a part");
+            Part p=host.parts.values().iterator().next();int[] size=NetworkEngine.size(h.getLevel().getServer(),p);
+            h.assertTrue(ToolItem.info(p,size).startsWith(p.kind.id.replace('_',' ')),"Info names the part: "+ToolItem.info(p,size));
+            h.assertTrue(ToolItem.info(p,new int[]{3,7}).contains("3 blocks, 7 parts")&&ToolItem.info(p,new int[2]).contains("no network"),"Info describes the network");
+            tool.getItem().use(h.getLevel(),user,net.minecraft.world.InteractionHand.MAIN_HAND);
+            h.assertTrue(!ToolItem.infoMode(tool),"Sneak-use switches back");
+            tool.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(user,net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),Direction.UP,pos,false)));
+            h.assertTrue(host.parts.size()==parts-1,"Default mode still removes one part");
+        }finally{user.setShiftKeyDown(false);}
+        h.succeed();
+    }
 }

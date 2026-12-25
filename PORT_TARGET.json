@@ -4,10 +4,10 @@
   "forge": "49.2.8",
   "runtime_java": 17,
   "source_baseline": "mc/1.20.1",
-  "expected_native_tests": 201,
+  "expected_native_tests": 204,
   "release_gates": [
     "native compile/reobfuscation",
-    "201/201 real GameTests",
+    "204/204 real GameTests",
     "exact checksummed JAR/source"
   ],
   "installed_optional_mods": "PENDING"

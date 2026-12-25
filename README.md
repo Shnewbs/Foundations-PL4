@@ -7,7 +7,7 @@ Forge 49.2.8 and Java 17 are the exact build targets, not aliases.
 Original multipart cables, data networks, item/fluid/energy transfer,
 escrow, wireless inventory storage, readers, monitor GUI editor, forging
 and sapphire resources are retained as the intended functionality.
-Publication is gated on independent compilation and **201/201 GameTests**.
+Publication is gated on independent compilation and **204/204 GameTests**.
 An unavailable optional mod must not crash PL4's built-in core.
 
 Real client visuals, third-party installed APIs, multiplayer and sustained
