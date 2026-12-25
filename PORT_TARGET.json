@@ -5,5 +5,5 @@
   "java": 17,
   "release_allowed": false,
   "source_baseline": "mc/1.19.3",
-  "expected_native_tests": 199
+  "expected_native_tests": 201
 }
