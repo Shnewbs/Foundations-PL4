@@ -39,8 +39,8 @@ class PublisherSafety1152(unittest.TestCase):
 
     def test_java8_exact_native_checks_remain(self):
         for required in ("bash gradlew --no-daemon --console=plain clean build",
-                         "tools/java8/runtime.py native", "report['total']==202",
-                         "report['passed']==202", "report['failed']==0"):
+                         "tools/java8/runtime.py native", "report['total']==204",
+                         "report['passed']==204", "report['failed']==0"):
             self.assertIn(required, self.native)
 
     def test_real_production_jar_smoke_is_required(self):

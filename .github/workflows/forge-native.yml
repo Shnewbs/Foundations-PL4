@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           bash gradlew --no-daemon --console=plain clean build 2>&1 | tee verification-logs/build.log
-      - name: All 202 native scenarios on installed Forge 31
+      - name: All 204 native scenarios on installed Forge 31
         shell: bash
         run: |
           set -euo pipefail
@@ -50,8 +50,8 @@ jobs:
           import json
           from pathlib import Path
           report=json.loads(Path('verification-logs/port-scenarios.json').read_text())
-          assert report['minecraft']=='1.15.2' and report['total']==202 and report['passed']==202 and report['failed']==0, report
-          print('PASS 202 exact Forge31 native scenarios')
+          assert report['minecraft']=='1.15.2' and report['total']==204 and report['passed']==204 and report['failed']==0, report
+          print('PASS 204 exact Forge31 native scenarios')
           PY
       - name: Stock Forge 31 production-only JAR startup and clean stop
         shell: bash

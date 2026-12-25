@@ -336,4 +336,60 @@ public final class R9GameTests {
             node.owner=UUID.randomUUID();net.foundations.pl4.compat.PortAssertions.check(!DisplayActions.activate(user,host,p)&&user.getMainHandItem().getCount()==5,"Foreign Nodes are never used");h.succeed();
         });
     }
+    @GameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=100)
+    public static void gridPageButtonsTurnPages(GameTestHelper h){
+        var host=display(h,2,Kind.DISPLAY);var p=part(host);p.displayMode=DisplayElements.Mode.CUSTOM;var pos=host.getBlockPos();
+        VisualSamples samples=new VisualSamples();samples.item(new ItemStack(Items.STONE,1));samples.item(new ItemStack(Items.DIRT,2));samples.item(new ItemStack(Items.DIAMOND,3));samples.item(new ItemStack(Items.EMERALD,4));samples.item(new ItemStack(Items.COAL,5));samples.item(new ItemStack(Items.APPLE,6));samples.item(new ItemStack(Items.STICK,7));samples.item(new ItemStack(Items.PAPER,8));
+        var stored=samples.rows(null,true,128,0);
+        // A topology refresh clears hand-made rows, so settle it before every click.
+        Runnable refill=()->{DisplayNetworks.controller(host,p);p.rows.clear();p.rows.addAll(stored);};
+        var grid=spec(DisplayElements.Type.INVENTORY).bounds(new DisplayElements.Rect(50,15,90,50));p.elements.add(new Part.Element(grid));
+        var user=player(h,host,true);user.setPos(pos.getX()+.5,pos.getY()+.5-user.getEyeHeight(),pos.getZ()+3);user.yRot=180;user.xRot=0;
+        for(int expected:new int[]{3,6,6}){
+            refill.run();
+            net.foundations.pl4.compat.PortAssertions.check(DisplayActions.activate(user,host,p)&&p.elements.get(0).spec().offset()==expected,"Next page stops at the last page: "+p.elements.get(0).spec().offset());
+        }
+        refill.run();var pager=DisplayElements.pager(p.elements.get(0).spec(),p.rows);
+        net.foundations.pl4.compat.PortAssertions.check(pager.pages()==3&&pager.page()==2,"Eight items need three pages of three");
+        long icons=DisplayElements.plan(p.elements.get(0).spec(),p.rows).draws().stream().filter(d->d instanceof DisplayElements.Icon).count();
+        net.foundations.pl4.compat.PortAssertions.check(icons==2,"The last page shows the two remaining items: "+icons);
+        p.elements.set(0,new Part.Element(p.elements.get(0).spec().bounds(new DisplayElements.Rect(110,15,90,50))));
+        refill.run();
+        net.foundations.pl4.compat.PortAssertions.check(DisplayActions.activate(user,host,p)&&p.elements.get(0).spec().offset()==3,"The left third goes back");
+        while(p.rows.size()>3)p.rows.remove(p.rows.size()-1);
+        net.foundations.pl4.compat.PortAssertions.check(DisplayElements.pager(p.elements.get(0).spec(),p.rows)==null&&DisplayElements.plan(p.elements.get(0).spec(),p.rows).draws().stream().filter(d->d instanceof DisplayElements.Icon).count()==3,"A list that fits again is shown from the start");
+        h.succeed();
+    }
+    @GameTest(template="empty",templateNamespace=FoundationsPL4.ID,timeoutTicks=100)
+    public static void displayBucketsMoveNetworkFluid(GameTestHelper h){
+        var host=display(h,3,Kind.DISPLAY);
+        Part reader=new Part(Kind.FLUID_READER,Direction.SOUTH,owner(h)),cable=new Part(Kind.DATA_CABLE,Direction.DOWN,owner(h));host.parts.put(reader.slot(),reader);host.parts.put(cable.slot(),cable);
+        BlockPos at=new BlockPos(2,2,2);h.setBlock(at,FoundationsPL4.HOST.get());HostEntity nodes=(HostEntity)h.getLevel().getBlockEntity(h.absolutePos(at));
+        Part node=new Part(Kind.NODE,Direction.WEST,owner(h)),wire=new Part(Kind.DATA_CABLE,Direction.DOWN,owner(h));nodes.parts.put(node.slot(),node);nodes.parts.put(wire.slot(),wire);
+        host.changed();nodes.changed();
+        h.runAtTickTime(45,()->{
+            var user=player(h,host,true);user.inventory.clearContent();TestTank tank=new TestTank();var water=new net.minecraftforge.fluids.FluidStack(net.minecraft.fluid.Fluids.WATER,1);
+            user.setItemInHand(net.minecraft.util.Hand.MAIN_HAND,new ItemStack(Items.BUCKET,2));
+            String said=DisplayFluids.click(user,reader,water,ref->tank);int full=0;for(int i=0;i<36;i++)if(user.inventory.getItem(i).getItem()==Items.WATER_BUCKET)full++;
+            net.foundations.pl4.compat.PortAssertions.check(tank.amount()==500&&full==1&&user.getMainHandItem().getCount()==1,"One bucket is filled from the network: "+said);
+            DisplayFluids.click(user,reader,water,ref->tank);
+            net.foundations.pl4.compat.PortAssertions.check(tank.amount()==500&&user.getMainHandItem().getItem()==Items.BUCKET,"Less than a bucket stays in the tank");
+            user.setItemInHand(net.minecraft.util.Hand.MAIN_HAND,new ItemStack(Items.WATER_BUCKET));DisplayFluids.click(user,reader,net.minecraftforge.fluids.FluidStack.EMPTY,ref->tank);
+            net.foundations.pl4.compat.PortAssertions.check(tank.amount()==1500&&user.getMainHandItem().getItem()==Items.BUCKET,"A full bucket is emptied into the network");
+            user.setItemInHand(net.minecraft.util.Hand.MAIN_HAND,new ItemStack(Items.WATER_BUCKET));DisplayFluids.click(user,reader,net.minecraftforge.fluids.FluidStack.EMPTY,ref->tank);
+            net.foundations.pl4.compat.PortAssertions.check(tank.amount()==1500&&user.getMainHandItem().getItem()==Items.WATER_BUCKET,"A tank without room takes nothing");
+            node.inputFilterMode="DENY";node.inputFilter="minecraft:water";TestTank empty=new TestTank();
+            empty.drain(new net.minecraftforge.fluids.FluidStack(net.minecraft.fluid.Fluids.WATER,1500),TestTank.FluidAction.EXECUTE);DisplayFluids.click(user,reader,net.minecraftforge.fluids.FluidStack.EMPTY,ref->empty);
+            net.foundations.pl4.compat.PortAssertions.check(empty.amount()==0,"Receive filters apply to buckets");
+            node.inputFilter="";empty.broken=true;DisplayFluids.click(user,reader,net.minecraftforge.fluids.FluidStack.EMPTY,ref->empty);
+            net.foundations.pl4.compat.PortAssertions.check(node.pendingFluid.getAmount()==1000&&user.getMainHandItem().getItem()==Items.BUCKET&&ResourceTransferSafety.blocked(node),"A tank that fails halfway leaves the fluid in the Node, not in both places");
+            h.succeed();
+        });
+    }
+    private static final class TestTank extends net.minecraftforge.fluids.capability.templates.FluidTank {
+        boolean broken;
+        TestTank(){super(1600);super.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.fluid.Fluids.WATER,1500),FluidAction.EXECUTE);}
+        @Override public int fill(net.minecraftforge.fluids.FluidStack stack,FluidAction action){if(broken&&action.execute())throw new IllegalStateException("PL4 expected broken tank");return super.fill(stack,action);}
+        int amount(){return getFluidAmount();}
+    }
 }

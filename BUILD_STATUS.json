@@ -24,7 +24,7 @@
   "loader": "Forge",
   "loader_version": "31.2.62",
   "port_status": "RC_DEVELOPMENT_NATIVE_GATE_PASSED",
-  "expected_native_scenarios": 202,
+  "expected_native_scenarios": 204,
   "test_harness": "PL4 isolated dedicated-server scenarios; not modern GameTests",
   "build_java": 17,
   "installed_runtime_acceptance": "PENDING_FOR_THIS_CANDIDATE",
