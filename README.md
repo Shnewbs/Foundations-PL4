@@ -1,4 +1,4 @@
-# Foundations PL4 1.16.4 0.2a-port.1 - native Java 8 compatibility
+# Foundations PL4 1.16.4 0.2b-port.2 - native Java 8 compatibility
 
 Alpha feature port. **Further API testing is still required.**
 
