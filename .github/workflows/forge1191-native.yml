@@ -88,12 +88,12 @@ jobs:
           mkdir -p verification-logs
           git archive --format=zip --output=verification-logs/checked-source.zip HEAD
           git rev-parse HEAD > verification-logs/SOURCE_COMMIT.txt
-      - name: Compile, reobfuscate and execute all 201 native GameTests
+      - name: Compile, reobfuscate and execute all 204 native GameTests
         shell: bash
         run: |
           set -euo pipefail
           bash gradlew --no-daemon --console=plain clean build runGameTestServer 2>&1 | tee verification-logs/native.log
-          grep -F 'All 201 required tests passed' verification-logs/native.log
+          grep -F 'All 204 required tests passed' verification-logs/native.log
       - name: GitHub release only if native tests succeed
         if: env.PL4_ALLOW_PUBLICATION == 'true'
         shell: bash
