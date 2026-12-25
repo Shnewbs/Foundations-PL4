@@ -1,6 +1,6 @@
 # Foundations PL4 - Minecraft 1.15.2 feature port
 
-Target: Minecraft 1.15.2 / Forge 31.2.62 / Java 8 runtime / `0.2a-port.1`.
+Target: Minecraft 1.15.2 / Forge 31.2.62 / Java 8 runtime / `0.2b-port.2`.
 Builds use Java 17; the published artifact is converted to Java 8 before reobfuscation.
 Do not install the unconverted intermediate JAR. No runtime agent is required.
 
