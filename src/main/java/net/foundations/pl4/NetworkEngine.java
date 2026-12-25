@@ -155,6 +155,12 @@ public final class NetworkEngine {
         return group!=null&&!group.redstone&&group.hostCount<=PLConfig.MAX_NETWORK.get()&&reader.kind.reader()?group.targets:List.of();
     }
     /** Physical data network only: visual reader exports never grant inventory access. */
+    /** Host blocks and parts sharing a wired network with this part; zeros if it has none. */
+    static int[] size(MinecraftServer server,Part part){
+        ensureCurrent(server);
+        for(Group group:cachedGroups)for(Ref ref:group.parts)if(ref.part()==part)return new int[]{group.hostCount,group.parts.size()};
+        return new int[]{0,0};
+    }
     public static List<Ref> storageNodes(MinecraftServer server,Part anchor){
         ensureCurrent(server);
         Group group=cachedMembership.get(anchor);

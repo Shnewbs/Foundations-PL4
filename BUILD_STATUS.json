@@ -15,7 +15,7 @@
   "payload_protocol": "forge-1.16.2-5",
   "source_baseline": "26403a7f5efac28a737ac027d17c7621fd28a086",
   "port_status": "RC_DEVELOPMENT_NATIVE_GATE_PASSED",
-  "expected_native_scenarios": 205,
+  "expected_native_scenarios": 208,
   "installed_runtime_acceptance": "PENDING_FOR_THIS_CANDIDATE",
   "installed_optional_provider_acceptance": "PENDING_FOR_THIS_CANDIDATE",
   "client_visual_acceptance": "PENDING_FOR_THIS_CANDIDATE",
