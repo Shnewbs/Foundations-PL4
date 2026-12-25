@@ -80,7 +80,9 @@ public final class ToolItem extends Item {
     @Override public boolean interactEnemy(ItemStack stack,PlayerEntity player,LivingEntity entity,Hand hand){
         if(mode!=Mode.ENTITY_LINK)return false;
         if(!player.level.isClientSide){
-            save(player.getItemInHand(hand),new Part.Link(entity.level.dimension.getType().getRegistryName().toString(),entity.getCommandSenderBlockPosition(),Direction.UP,entity.getUUID(),null));
+            Part.Link target=new Part.Link(entity.level.dimension.getType().getRegistryName().toString(),entity.getCommandSenderBlockPosition(),Direction.UP,entity.getUUID(),null);save(stack,target);
+            // Creative interaction passes a copy, so the held tool needs the link as well.
+            ItemStack held=player.getItemInHand(hand);if(held!=stack&&held.getItem()==this)save(held,target);
             player.displayClientMessage(new net.minecraft.util.text.StringTextComponent("Linked "+entity.getName().getString()),true);
         }
         return true;
