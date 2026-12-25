@@ -21,6 +21,17 @@ public final class ToolItem extends Item {
     private final Mode mode;
     public ToolItem(Mode m,Properties p){super(p);mode=m;}
     static Part.Link link(ItemStack stack){var data=net.foundations.pl4.compat.PortData.get(stack,DataComponents.CUSTOM_DATA);return data==null||!data.contains("pl_link")?null:Part.Link.load(data.copyTag().getCompound("pl_link"));}
+    /** The Wireless Monitor follows the same server switches as Wireless Storage. */
+    static boolean monitorAllowed(ServerPlayer player,Part.Link link){
+        return PLConfig.WIRELESS.get()&&(PLConfig.CROSS_DIMENSION.get()||player.level.dimension().location().toString().equals(link.dimension()));
+    }
+    /** PL2's Info mode: clicks describe a part and never change it. */
+    static boolean infoMode(ItemStack stack){var data=net.foundations.pl4.compat.PortData.get(stack,DataComponents.CUSTOM_DATA);return data!=null&&data.contains("pl_info");}
+    private static void toggleInfo(ItemStack stack){boolean on=!infoMode(stack);CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{if(on)t.putBoolean("pl_info",true);else t.remove("pl_info");});}
+    static String info(Part part,int[] network){
+        String text=part.kind.id.replace('_',' ')+(part.label.isEmpty()?"":" \""+part.label+"\"")+" · "+(network[0]==0?"no network":network[0]+" blocks, "+network[1]+" parts");
+        return text+(part.signal>0?" · signal "+part.signal:"")+(part.status.isEmpty()?"":" · "+part.status);
+    }
     private static void save(ItemStack stack,Part.Link link){CustomData.update(DataComponents.CUSTOM_DATA,stack,t->t.put("pl_link",link.save()));}
     @Override public InteractionResult useOn(UseOnContext c){
         if(!(c.getPlayer() instanceof ServerPlayer player))return InteractionResult.SUCCESS;
@@ -28,6 +39,7 @@ public final class ToolItem extends Item {
         HostEntity host=level.getBlockEntity(pos) instanceof HostEntity h?h:null;
         Part part=host==null?null:host.hit(new BlockHitResult(c.getClickLocation(),c.getClickedFace(),pos,false));
         if(mode==Mode.OPERATOR&&host!=null&&part!=null){
+            if(infoMode(c.getItemInHand())){player.displayClientMessage(new net.minecraft.network.chat.TextComponent(info(part,NetworkEngine.size(player.getServer(),part))),true);return InteractionResult.CONSUME;}
             if(!host.canEdit(player)||!level.mayInteract(player,pos))return InteractionResult.FAIL;
             if(player.isShiftKeyDown()){
                 host.parts.remove(part.slot());Block.popResource(level,pos,PartItem.savedStack(part,level.registryAccess()));
@@ -78,11 +90,13 @@ public final class ToolItem extends Item {
     @Override public InteractionResultHolder<ItemStack> use(Level l,Player player,InteractionHand hand){
         ItemStack stack=player.getItemInHand(hand);
         if(player instanceof ServerPlayer sp){
-            if(mode==Mode.GUIDE){CompoundTag tag=new CompoundTag();tag.putBoolean("guide",true);PacketDistributor.sendToPlayer(sp,new PLPackets.Open(BlockPos.ZERO,-1,tag));}
+            if(mode==Mode.OPERATOR&&player.isShiftKeyDown()){toggleInfo(stack);sp.displayClientMessage(new net.minecraft.network.chat.TextComponent(infoMode(stack)?"Operator: Info · click a part to read it":"Operator: Default"),true);}
+            else if(mode==Mode.GUIDE){CompoundTag tag=new CompoundTag();tag.putBoolean("guide",true);PacketDistributor.sendToPlayer(sp,new PLPackets.Open(BlockPos.ZERO,-1,tag));}
             else if(mode==Mode.STORAGE)WirelessStorage.open(sp,hand);
             else if(mode==Mode.MONITOR){
                 Part.Link link=link(stack);boolean opened=false;
-                if(link!=null&&NetworkEngine.loaded(sp.getServer(),link)){
+                if(link!=null&&!monitorAllowed(sp,link))sp.displayClientMessage(new net.minecraft.network.chat.TextComponent("This server does not allow that wireless link"),true);
+                else if(link!=null&&NetworkEngine.loaded(sp.getServer(),link)){
                     var world=NetworkEngine.level(sp.getServer(),link);
                     if(world.getBlockEntity(link.pos()) instanceof HostEntity host&&host.canEdit(player)){
                         Part target=host.parts.values().stream().filter(p->p.identity.equals(link.part())).findFirst().orElse(null);if(target!=null){PLPackets.open(sp,host,target);opened=true;}
