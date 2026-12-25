@@ -14,6 +14,10 @@ The current hardening quarantines uncertain item/fluid/FE/native-energy mutation
 
 Both legacy native-qualified JARs passed separate stock Forge client checks: [1.12.2 / Java 8](docs/acceptance/rc-dev-1.12.2-stock-wireless-client.json) and [1.6.4 / Java 7](docs/acceptance/rc-dev-1.6.4-stock-wireless-client.json). Each covers real mouse withdrawals/deposits/paging, stale view rejection, native packet codecs, four GUI scales, an item tooltip and private/public/hidden network-display projections. All seven captures per port were reviewed; the world-lightmap text-darkening defect was fixed in both renderers. These private integrated-world checks leave dedicated multiplayer, installed providers, other display/editor modes, wider resolutions and sustained load open.
 
+## New in 0.2b.2
+
+Custom displays can be clicked to move items and fluids, overflowing grids get page buttons, and the Operator has an Info mode, along with bug fixes and the transfer-safety work that had been held back. See the [release notes](docs/releases/0.2b.2.md).
+
 ## New in 0.2b.0
 
 The six current beta targets reuse each endpoint's physical target key during transfer candidate checks and eligible-peer counting, reducing repeated identifier allocation in larger networks. Routing order, rates, filters and saved data remain unchanged. This is a source-level performance change; server TPS and memory improvements have not been measured.
@@ -32,20 +36,22 @@ See [0.2b.0 release notes](docs/releases/0.2b.0.md), [0.2a.1 release notes](docs
 
 | Minecraft | Runtime JAR | Java | Release |
 |---|---|---|---|
-| 1.21.1 | `FoundationsPL4-1.21.1-0.2b.0.jar` | 21 | [v0.2b.0](https://github.com/Shnewbs/Foundations-PL4/releases/tag/v0.2b.0) |
-| 26.1.2 | `FoundationsPL4-26.1.2-0.2b.1.jar` | 25 | [mc26.1.2-v0.2b.1](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.1.2-v0.2b.1) |
-| 26.3 | `FoundationsPL4-26.3-0.2b.1.jar` | 25 | [mc26.3-v0.2b.1](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.3-v0.2b.1) |
-| 26.4.1 (alpha) | `FoundationsPL4-26.4.1-0.2a-port.2.jar` | 25 | [mc26.4.1-v0.2a-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2a-port.2) |
+| 1.21.1 | `FoundationsPL4-1.21.1-0.2b.2.jar` | 21 | [v0.2b.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/v0.2b.2) |
+| 26.1.2 | `FoundationsPL4-26.1.2-0.2b.2.jar` | 25 | [mc26.1.2-v0.2b.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.1.2-v0.2b.2) |
+| 26.3 | `FoundationsPL4-26.3-0.2b.2.jar` | 25 | [mc26.3-v0.2b.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.3-v0.2b.2) |
+| 26.4.1 | `FoundationsPL4-26.4.1-0.2b.2.jar` | 25 | [mc26.4.1-v0.2b.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2b.2) |
+
+Forge 1.14.4 to 1.20.4 has the matching `0.2b-port.2` beta on 20 versions; the [publication report](docs/CURSEFORGE_MULTIVERSION_STATUS.md) links each one. 1.12.2 and 1.6.4 keep their legacy previews.
 
 Each release contains the runtime JAR, source JAR, full source archive and checksums. Native validation covers NeoForge 21.1.250, 26.1.2.114, and separate 26.3.0.23-beta / 26.3.0.39-beta builds. The 26.3 published artifact is built against 26.3.0.23-beta. Do not relabel one target's JAR as another target.
 
-The three current NeoForge tracks and three Forge 1.20.x targets have performance beta releases. Eighteen other published exact targets remain at earlier alpha or experimental revisions. **Optional integrations, functional fallbacks and full cross-port beta parity remain incomplete.** Installed optional-mod APIs, live multiplayer, client visual acceptance, sustained-load acceptance and full PL2 parity remain separate work.
+**Optional integrations, functional fallbacks and full cross-port beta parity remain incomplete.** Installed optional-mod APIs, live multiplayer, client visual acceptance, sustained-load acceptance and full PL2 parity remain separate work.
 
 ## Multi-version status and current roadmap (October 18, 2026)
 
 **[Master PL4 roadmap and live acceptance backlog](FOUNDATIONS_PL4_MASTER_STATUS_PARITY_ROADMAP.md)** — use this for current target coverage and incomplete features. The original [multi-version implementation plan](docs/MULTIVERSION_PORT_PLAN.md) is retained as a scope contract, not a current publication ledger.
 
-The [cross-version CurseForge upload report](docs/CURSEFORGE_MULTIVERSION_STATUS.md) records matching upload receipts for the latest release of **24 exact Minecraft targets**, with zero submission failures in the October 18 reconciliation. Six of those targets have the performance beta: NeoForge 1.21.1, 26.1.2, 26.3 and Forge 1.20.1, 1.20.2, 1.20.4. The other 18 retain their prior releases, including legacy previews. **Upload acceptance is not moderator approval or proof of a working client, full PL2 parity, optional integration or large-modpack performance.** Each exact target has its own JAR and acceptance status.
+The [cross-version CurseForge upload report](docs/CURSEFORGE_MULTIVERSION_STATUS.md) records matching upload receipts for the latest release of **24 exact Minecraft targets**, with zero submission failures in the October 18 reconciliation. At that time six of those targets had the performance beta: NeoForge 1.21.1, 26.1.2, 26.3 and Forge 1.20.1, 1.20.2, 1.20.4. The other 18 then had earlier releases. **Upload acceptance is not moderator approval or proof of a working client, full PL2 parity, optional integration or large-modpack performance.** Each exact target has its own JAR and acceptance status.
 
 1.16.4 is its own released tag, **not** equivalent to 1.16.5, but requires a special Forge-35/ModLauncher library-precedence profile; standard client-launcher acceptance remains open. 1.13.2 remains **blocked** pending Forge-25 native API/validation work. 1.8.9, 1.11.2, additional final patch gaps and 26.4 (as distinct from the released 26.4.1 alpha) still need independent toolchain/port work. **1.7.10 is excluded**; 1.6.4 remains experimental.
 

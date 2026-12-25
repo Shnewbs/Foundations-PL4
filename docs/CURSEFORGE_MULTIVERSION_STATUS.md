@@ -2,6 +2,39 @@
 
 Latest recorded upload reconciliation: October 22, 2026. RC source/build preparation was updated October 22; historical sections retain their original snapshot dates.
 
+## December 24, 2026 — 0.2b.2 / 0.2b-port.2 betas on 24 versions
+
+The owner approved publishing the development branches as ordinary betas. This is not an RC clearance: `rc_publication_cleared` stays false, and the branches stay marked as development. Each release is a tagged commit on top of its branch that changes only version details and notes; the 26.3 and 26.4.1 commits also teach their release gate to accept an explicitly approved beta.
+
+| Minecraft | Loader | GitHub release | CurseForge file ID | In-game tests |
+|---|---|---|---:|---:|
+| 1.14.4 | Forge | [mc1.14.4-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.14.4-v0.2b-port.2) | 10592595 | 207 |
+| 1.15.2 | Forge | [mc1.15.2-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.15.2-v0.2b-port.2) | 10592597 | 207 |
+| 1.16.1 | Forge | [mc1.16.1-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.16.1-v0.2b-port.2) | 10592598 | 206 |
+| 1.16.2 | Forge | [mc1.16.2-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.16.2-v0.2b-port.2) | 10592599 | 208 |
+| 1.16.3 | Forge | [mc1.16.3-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.16.3-v0.2b-port.2) | 10592601 | 206 |
+| 1.16.4 | Forge | [mc1.16.4-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.16.4-v0.2b-port.2) | 10592670 | 206 |
+| 1.16.5 | Forge | [mc1.16.5-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.16.5-v0.2b-port.2) | 10592671 | 204 |
+| 1.17.1 | Forge | [mc1.17.1-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.17.1-v0.2b-port.2) | 10592603 | 206 |
+| 1.18 | Forge | [mc1.18-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.18-v0.2b-port.2) | 10592604 | 206 |
+| 1.18.1 | Forge | [mc1.18.1-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.18.1-v0.2b-port.2) | 10592606 | 206 |
+| 1.18.2 | Forge | [mc1.18.2-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.18.2-v0.2b-port.2) | 10592607 | 206 |
+| 1.19 | Forge | [mc1.19-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.19-v0.2b-port.2) | 10592608 | 204 |
+| 1.19.1 | Forge | [mc1.19.1-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.19.1-v0.2b-port.2) | 10592609 | 204 |
+| 1.19.2 | Forge | [mc1.19.2-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.19.2-v0.2b-port.2) | 10592610 | 204 |
+| 1.19.3 | Forge | [mc1.19.3-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.19.3-v0.2b-port.2) | 10592612 | 204 |
+| 1.19.4 | Forge | [mc1.19.4-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.19.4-v0.2b-port.2) | 10592614 | 204 |
+| 1.20 | Forge | [mc1.20-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.20-v0.2b-port.2) | 10592615 | 204 |
+| 1.20.1 | Forge | [mc1.20.1-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.20.1-v0.2b-port.2) | 10592619 | 204 |
+| 1.20.2 | Forge | [mc1.20.2-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.20.2-v0.2b-port.2) | 10592621 | 204 |
+| 1.20.4 | Forge | [mc1.20.4-v0.2b-port.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc1.20.4-v0.2b-port.2) | 10592624 | 204 |
+| 1.21.1 | NeoForge | [v0.2b.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/v0.2b.2) | 10592334 | 231 |
+| 26.1.2 | NeoForge | [mc26.1.2-v0.2b.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.1.2-v0.2b.2) | 10592337 | 215 |
+| 26.3 | NeoForge | [mc26.3-v0.2b.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.3-v0.2b.2) | 10592338 | 215 |
+| 26.4.1 | NeoForge | [mc26.4.1-v0.2b.2](https://github.com/Shnewbs/Foundations-PL4/releases/tag/mc26.4.1-v0.2b.2) | 10592340 | 216 |
+
+1.18 had no earlier release. 26.3 and 26.4.1 were built and tested by their GitHub release jobs. 1.17.1, 1.18, 1.18.1, 1.19, 1.19.1, 1.19.3 and 1.19.4 were built locally, and each JAR matches the one GitHub Actions tested apart from version text and the manifest. The rest were built and tested locally. The API accepted all 24 files; CurseForge approval was not checked. 1.12.2 and 1.6.4 keep `0.2a-legacy-preview.3`, and 1.13.2 is still unreleased.
+
 ## December 24, 2026 — 0.2b.1 hammer label fix (beta)
 
 | Minecraft | GitHub release | CurseForge file ID | Native gate |

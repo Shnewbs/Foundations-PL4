@@ -1,6 +1,6 @@
-### December 24, 2026 — bug fixes and PL2 features on every modern branch (unreleased)
+### December 24, 2026 — bug fixes and PL2 features on every modern branch
 
-Development source only: no release or CurseForge file contains this work. It is on `main` and every `mc/` branch from 1.14.4 to 26.4.1 except 1.13.2, which still does not compile. 1.12.2 and 1.6.4 build from separate code without these features.
+Released the same day as the beta `0.2b.2` (NeoForge) and `0.2b-port.2` (Forge) on 24 versions; see the [publication report](docs/CURSEFORGE_MULTIVERSION_STATUS.md). It is on `main` and every `mc/` branch from 1.14.4 to 26.4.1 except 1.13.2, which still does not compile. 1.12.2 and 1.6.4 build from separate code without these features.
 
 **Fixed**
 
