@@ -32,7 +32,7 @@ public final class DisplayEditorScreen extends net.foundations.pl4.compat.PortSc
     static DisplayEditorScreen active(){Screen s=Minecraft.getInstance().screen;if(s instanceof DisplayEditorScreen e)return e;if(s instanceof DisplayPagesScreen p)return p.parent;if(s instanceof DisplayLayersScreen p)return p.parent;if(s instanceof DisplayArrangementScreen p)return p.parent;if(s instanceof DisplayPropertiesScreen p)return p.parent;if(s instanceof DisplayPickerScreen p)return p.parent.parent;return null;}
     public void receive(PLPackets.Open packet,Part p){
         if(p.layoutRevision>=part.layoutRevision)part=p;
-        if(!packet.tag().contains("previewReader")){pending=false;waitTicks=0;message=packet.tag().getString("layoutError");}
+        if(!packet.tag().contains("previewReader")){pending=false;waitTicks=0;message=packet.tag().getString("layoutError");settleHistory(!message.isEmpty());}
         if(packet.tag().contains("previewReader")){
             String id=packet.tag().getString("previewReader");List<Part.Row> rows=new ArrayList<>();var tags=packet.tag().getList("previewRows",net.minecraftforge.common.util.Constants.NBT.TAG_COMPOUND);
             for(int i=0;i<Math.min(64,tags.size());i++)rows.add(Part.Row.load(tags.getCompound(i),null));if(inspected.size()>=8)inspected.clear();inspected.put(id,List.copyOf(rows));
@@ -107,6 +107,7 @@ public final class DisplayEditorScreen extends net.foundations.pl4.compat.PortSc
     List<Part.Row> source(String reader){return reader.isBlank()?part.rows:inspected.getOrDefault(reader,part.sourceRows.getOrDefault(reader,List.of()));}
     void commit(String action,DisplayElements.Spec spec,String value,long revision){
         if(!editable||pending)return;
+        if(action.equals("delete")&&spec==null&&selection().isEmpty()){message="Select elements first.";return;}
         if(action.equals("page_copy")||action.equals("page_clear")||action.equals("add")||action.equals("update")||action.equals("delete")||action.equals("forward")||action.equals("backward")||action.equals("clear"))pushUndo();
         UUID id=spec==null?(selected==null?new UUID(0,0):selected):spec.id();
         if(spec!=null)value=ElementJson.encode(spec);else if(action.equals("delete")&&!selection().isEmpty())value=String.join(",",selection().stream().map(e->e.id().toString()).toList());pending=true;waitTicks=0;message="Saving...";
@@ -176,17 +177,24 @@ public final class DisplayEditorScreen extends net.foundations.pl4.compat.PortSc
         var groups=selection().stream().map(e->e.options().group()).filter(g->!g.isEmpty()).collect(java.util.stream.Collectors.toSet());
         selectionOnPage().stream().filter(e->groups.contains(e.options().group())).forEach(e->selectedIds.add(e.id()));
     }
-    private void pushUndo(){undoStack.addLast(snapshot());if(undoStack.size()>MAX_HISTORY)undoStack.removeFirst();redoStack.clear();}
+    /** History as it was before the edit in flight, so a rejected edit leaves no empty undo step. */
+    private List<List<DisplayElements.Spec>> undoBefore=null,redoBefore=null;
+    private void rememberHistory(){undoBefore=new ArrayList<>(undoStack);redoBefore=new ArrayList<>(redoStack);}
+    private void settleHistory(boolean rejected){
+        if(rejected&&undoBefore!=null){undoStack.clear();undoStack.addAll(undoBefore);redoStack.clear();redoStack.addAll(redoBefore);}
+        undoBefore=null;redoBefore=null;
+    }
+    private void pushUndo(){rememberHistory();undoStack.addLast(snapshot());if(undoStack.size()>MAX_HISTORY)undoStack.removeFirst();redoStack.clear();}
     private void undo(){
         if(!editable||pending){message="Not ready.";return;}
         if(undoStack.isEmpty()){message="Nothing to undo.";return;}
-        redoStack.addLast(snapshot());if(redoStack.size()>MAX_HISTORY)redoStack.removeFirst();
+        rememberHistory();redoStack.addLast(snapshot());if(redoStack.size()>MAX_HISTORY)redoStack.removeFirst();
         var previous=undoStack.removeLast();selectedIds.clear();selected=null;commitReplace(previous);
     }
     private void redo(){
         if(!editable||pending){message="Not ready.";return;}
         if(redoStack.isEmpty()){message="Nothing to redo.";return;}
-        undoStack.addLast(snapshot());if(undoStack.size()>MAX_HISTORY)undoStack.removeFirst();
+        rememberHistory();undoStack.addLast(snapshot());if(undoStack.size()>MAX_HISTORY)undoStack.removeFirst();
         var next=redoStack.removeLast();selectedIds.clear();selected=null;commitReplace(next);
     }
     /** Restores a whole-layout snapshot for undo/redo; bypasses commit()'s own history tracking. */

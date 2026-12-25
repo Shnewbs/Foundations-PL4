@@ -25,10 +25,11 @@ public final class PartScreen extends net.foundations.pl4.compat.PortScreen {
     private Button channelButton,channelPageButton;
     private Button viewToggle;private String displayError="";
     private final Map<String,EditBox> fields=new LinkedHashMap<>();
+    private final net.foundations.pl4.core.FieldDrafts drafts=new net.foundations.pl4.core.FieldDrafts();
     private final Map<Widget,Integer> contentWidgets=new LinkedHashMap<>();
     public PartScreen(BlockPos pos,Part part,boolean editable){super(new net.minecraft.util.text.TranslationTextComponent("block."+FoundationsPL4.ID+"."+part.kind.id));this.pos=pos;this.part=part;this.editable=editable;this.clickedIdentity=part.identity;this.clickedSlot=part.slot();}
     public UUID identity(){return clickedIdentity;}
-    public void update(Part p){boolean linksChanged=!p.links.equals(part.links)||!p.statements.equals(part.statements)||(ComponentLinks.supported(p)&&(!p.targetChoices.equals(part.targetChoices)||p.targetPage!=part.targetPage));if(!p.targetChannel.equals(part.targetChannel)&&fields.containsKey("channel_name"))fields.get("channel_name").setValue(p.channelNames.getOrDefault(p.targetChannel,""));if(!p.kind.display()||p.layoutRevision>=part.layoutRevision)part=p;if(viewToggle!=null)viewToggle.setMessage(new net.minecraft.util.text.StringTextComponent("View: "+part.displayMode));
+    public void update(Part p){boolean linksChanged=!p.links.equals(part.links)||!p.statements.equals(part.statements)||(ComponentLinks.supported(p)&&(!p.targetChoices.equals(part.targetChoices)||p.targetPage!=part.targetPage));if(!p.targetChannel.equals(part.targetChannel))drafts.forget("channel_name");if(!p.targetChannel.equals(part.targetChannel)&&fields.containsKey("channel_name"))fields.get("channel_name").setValue(p.channelNames.getOrDefault(p.targetChannel,""));if(!p.kind.display()||p.layoutRevision>=part.layoutRevision)part=p;if(viewToggle!=null)viewToggle.setMessage(new net.minecraft.util.text.StringTextComponent("View: "+part.displayMode));
         if(channelPageButton!=null)channelPageButton.setMessage(new net.minecraft.util.text.StringTextComponent("Next: "+(part.targetPage+1)+" / "+Math.max(1,(part.targetCount+63)/64)));
         if(channelButton!=null){channelButton.setMessage(new net.minecraft.util.text.StringTextComponent(font.plainSubstrByWidth("Target: "+ReaderChannels.label(part),w-52)));channelButton.setTooltip(Tooltip.create(new net.minecraft.util.text.StringTextComponent(ReaderChannels.label(part)+" · click for next target; 64 targets per page")));}
         if(energyInputButton!=null){energyInputButton.setMessage(new net.minecraft.util.text.StringTextComponent("Input: "+EnergyPorts.label(part.energyInput)));energyInputButton.active=editable&&part.energyRouteEditable();}
@@ -40,7 +41,7 @@ public final class PartScreen extends net.foundations.pl4.compat.PortScreen {
     public void error(String message){displayError=message;}
     @Override public boolean isPauseScreen(){return false;}
     @Override protected void init(){
-        w=Math.min(540,width-12);h=Math.min(360,height-12);left=(width-w)/2;top=(height-h)/2;fields.clear();contentWidgets.clear();viewToggle=null;channelButton=null;channelPageButton=null;energyInputButton=energyOutputButton=energyModeButton=null;
+        w=Math.min(540,width-12);h=Math.min(360,height-12);left=(width-w)/2;top=(height-h)/2;fields.forEach((key,box)->drafts.capture(key,box.getValue()));fields.clear();contentWidgets.clear();viewToggle=null;channelButton=null;channelPageButton=null;energyInputButton=energyOutputButton=energyModeButton=null;
         button("Data",left+10,top+25,60,b->{tab=0;scroll=0;rebuildWidgets();});
         button("Settings",left+74,top+25,80,b->{tab=1;rebuildWidgets();});
         if(part.kind.display())button("Edit screen",left+158,top+25,82,b->{Part anchor=Part.load(part.save(null,true),null);anchor.identity=clickedIdentity;minecraft.setScreen(new DisplayEditorScreen(pos,anchor,editable));});
@@ -178,7 +179,7 @@ public final class PartScreen extends net.foundations.pl4.compat.PortScreen {
         case 3->"ADD / REMOVE is explicit-peer only until directional PL2 channel filters are restored";
         default->"PASSIVE observes the network but does not move resources";
     }));}
-    private void field(String key,String label,String value,int x,int y,int width){EditBox box=new EditBox(font,x,y,width,20,new net.minecraft.util.text.StringTextComponent(label));box.setMaxLength(256);box.setValue(value);box.setEditable(editable);box.setTooltip(Tooltip.create(new net.minecraft.util.text.StringTextComponent(label)));fields.put(key,box);addRenderableWidget(box);contentWidgets.put(box,y);}
+    private void field(String key,String label,String value,int x,int y,int width){EditBox box=new EditBox(font,x,y,width,20,new net.minecraft.util.text.StringTextComponent(label));box.setMaxLength(256);box.setValue(drafts.show(key,value));box.setEditable(editable);box.setTooltip(Tooltip.create(new net.minecraft.util.text.StringTextComponent(label)));fields.put(key,box);addRenderableWidget(box);contentWidgets.put(box,y);}
     private Button button(String title,int x,int y,int width,Button.OnPress action){Button b=Button.builder(new net.minecraft.util.text.StringTextComponent(title),action).bounds(x,y,width,20).build();if(tab==1&&!Set.of("Data","Settings","Layout","Edit screen","Done").contains(title))b.active=editable;addRenderableWidget(b);if(y>=top+52&&y!=top+h-27)contentWidgets.put(b,y);return b;}
     private void send(String field,String value){if(editable)PacketDistributor.sendToServer(new PLPackets.Edit(pos,clickedSlot,clickedIdentity,field,value));}
     @Override public void tick(){
