@@ -440,4 +440,24 @@ public final class R9GameTests {
         }finally{PLConfig.WIRELESS.set(wireless);PLConfig.CROSS_DIMENSION.set(cross);}
         h.succeed();
     }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void operatorInfoModeOnlyReads(GameTestHelper h){
+        var host=display(h,2,Kind.DISPLAY);var user=player(h,host,true);var pos=host.getBlockPos();int parts=host.parts.size();
+        ItemStack tool=new ItemStack(FoundationsPL4.item("operator"));user.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,tool);
+        user.setShiftKeyDown(true);
+        try{
+            tool.getItem().use(h.getLevel(),user,net.minecraft.world.InteractionHand.MAIN_HAND);
+            h.assertTrue(ToolItem.infoMode(tool),"Sneak-use switches to Info");
+            tool.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(user,net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),Direction.UP,pos,false)));
+            h.assertTrue(host.parts.size()==parts,"Info mode never removes a part");
+            Part p=host.parts.values().iterator().next();int[] size=NetworkEngine.size(h.getLevel().getServer(),p);
+            h.assertTrue(ToolItem.info(p,size).startsWith(p.kind.id.replace('_',' ')),"Info names the part: "+ToolItem.info(p,size));
+            h.assertTrue(ToolItem.info(p,new int[]{3,7}).contains("3 blocks, 7 parts")&&ToolItem.info(p,new int[2]).contains("no network"),"Info describes the network");
+            tool.getItem().use(h.getLevel(),user,net.minecraft.world.InteractionHand.MAIN_HAND);
+            h.assertTrue(!ToolItem.infoMode(tool),"Sneak-use switches back");
+            tool.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(user,net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),Direction.UP,pos,false)));
+            h.assertTrue(host.parts.size()==parts-1,"Default mode still removes one part");
+        }finally{user.setShiftKeyDown(false);}
+        h.succeed();
+    }
 }
