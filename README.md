@@ -7,7 +7,7 @@ gameplay testing must pass before any release.
 
 The code is compiled independently, not copied from or relabeled as a
 1.19.2 binary. The pack format is 12. Native Forge44 compilation,
-reobfuscation and all 201 original GameTests are hard release gates.
+reobfuscation and all 204 original GameTests are hard release gates.
 
 Real-client display behavior, installed optional providers, live multiplayer
 and sustained performance testing remain separate.
