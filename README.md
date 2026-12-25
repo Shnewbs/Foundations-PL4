@@ -1,6 +1,6 @@
 # Foundations PL4 - Minecraft 1.17.1 feature port
 
-Target: Forge 37.1.1 / Java 17 / `0.2a-port.1`.
+Target: Forge 37.1.1 / Java 17 / `0.2b-port.2`.
 
 Carries the modern-derived multipart/cable network, readers, displays and editor,
 wireless inventory storage, item/fluid/energy routing and escrow, ownership, field guide,
