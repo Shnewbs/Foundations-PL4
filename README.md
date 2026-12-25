@@ -9,7 +9,7 @@ owner-separated wireless storage, Forge-sided item/fluid/energy transfers and
 saved escrow, sapphire ore and forging work remain the feature baseline.
 
 Publication is gated on exact-version Forge compilation, reobfuscation,
-201/201 native GameTests, resource identity and SHA256-verified JAR/sources.
+204/204 native GameTests, resource identity and SHA256-verified JAR/sources.
 Installed optional third-party APIs, real-client visuals, live multiplayer
 and sustained modpack performance remain independent acceptance steps.
 
