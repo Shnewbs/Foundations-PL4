@@ -33,7 +33,7 @@ class PublisherPolicy1201(unittest.TestCase):
     def test_native_validation_preserved(self):
         self.assertIn("java-version: '17'", self.native)
         self.assertIn("clean build runGameTestServer", self.native)
-        self.assertIn("All 201 required tests passed", self.native)
+        self.assertIn("All 204 required tests passed", self.native)
 
     def test_native_production_and_log_hashes_retained(self):
         for token in ("JAR_SHA256SUMS.txt", "LOG_SHA256SUMS.txt",

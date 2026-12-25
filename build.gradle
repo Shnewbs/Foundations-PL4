@@ -85,8 +85,8 @@ tasks.configureEach {
         doLast {
             def log = file('run/logs/latest.log')
             if (!log.isFile() || log.lastModified() < project.ext.nativeGameTestStart - 1000L ||
-                    !log.getText('UTF-8').contains('All 201 required tests passed :)')) {
-                throw new GradleException('Forge 1.20.1 native acceptance requires 201/201 GameTests in the current server log')
+                    !log.getText('UTF-8').contains('All 204 required tests passed :)')) {
+                throw new GradleException('Forge 1.20.1 native acceptance requires 204/204 GameTests in the current server log')
             }
         }
     }

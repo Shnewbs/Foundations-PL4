@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           mkdir -p verification-logs
           bash gradlew --no-daemon --console=plain clean build runGameTestServer 2>&1 | tee verification-logs/native.log
-          grep -F 'All 201 required tests passed' verification-logs/native.log
+          grep -F 'All 204 required tests passed' verification-logs/native.log
       - name: Preserve native production JAR and runtime log hashes
         if: always()
         shell: bash
