@@ -6,6 +6,6 @@ not the limited legacy transport implementation. Actual native APIs, storage,
 networking, visuals and recipes still require independent port validation.
 
 **NOT a released runtime.** The workflow must pass target-native compilation,
-all 202 isolated scenarios, archive checks and production-only startup before
+all 204 isolated scenarios, archive checks and production-only startup before
 a binary may be released. No 1.15.2 JAR is compatible by renaming.
 **Further API testing is required.**
