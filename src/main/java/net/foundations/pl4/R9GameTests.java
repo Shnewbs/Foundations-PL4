@@ -429,8 +429,10 @@ public final class R9GameTests {
             tool.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(user,net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),Direction.UP,pos,false)));
             h.assertTrue(host.parts.size()==parts,"Info mode never removes a part");
             Part p=host.parts.values().iterator().next();int[] size=NetworkEngine.size(h.getLevel().getServer(),p);
-            h.assertTrue(ToolItem.info(p,size).startsWith(p.kind.id.replace('_',' ')),"Info names the part: "+ToolItem.info(p,size));
-            h.assertTrue(ToolItem.info(p,new int[]{3,7}).contains("3 blocks, 7 parts")&&ToolItem.info(p,new int[2]).contains("no network"),"Info describes the network");
+            String shown=ToolItem.info(p,size);
+            h.assertTrue(shown.startsWith(new ItemStack(FoundationsPL4.PART_ITEMS.get(p.kind).get()).getHoverName().getString())&&!shown.contains("block"),"Info names a display without a size: "+shown);
+            Part cable=new Part(Kind.DATA_CABLE,Direction.DOWN,owner(h));
+            h.assertTrue(ToolItem.info(cable,new int[]{3,7}).contains("3 blocks, 7 parts")&&ToolItem.info(cable,new int[]{1,1}).contains("1 block, 1 part")&&ToolItem.info(cable,new int[2]).contains("no network"),"Info describes the network");
             tool.getItem().use(h.getLevel(),user,net.minecraft.world.InteractionHand.MAIN_HAND);
             h.assertTrue(!ToolItem.infoMode(tool),"Sneak-use switches back");
             tool.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(user,net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),Direction.UP,pos,false)));
