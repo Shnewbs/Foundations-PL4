@@ -10,7 +10,7 @@
   "loader_version": "35.1.37",
   "port_status": "RC_DEVELOPMENT_NATIVE_GATE_PASSED",
   "historical_verification_run": 37999800213,
-  "expected_native_scenarios": 203,
+  "expected_native_scenarios": 206,
   "test_harness": "PL4 isolated dedicated-server scenarios; not modern GameTests",
   "historical_blocker": "Earlier Forge 35 mod scan failed with Record requires ASM8 before JvmDowngrader conversion; the current Java 8 artifact passed installed scenarios",
   "release_published": false,
