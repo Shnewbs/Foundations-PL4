@@ -33,12 +33,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build and execute 201 exact-source native GameTests
+      - name: Build and execute 203 exact-source native GameTests
         shell: bash
         run: |
           set -euo pipefail
           bash gradlew --no-daemon --console=plain clean build runGameTestServer 2>&1 | tee verification-logs/native.log
-          grep -F 'All 201 required tests passed' verification-logs/native.log
+          grep -F 'All 203 required tests passed' verification-logs/native.log
       - name: Record actual produced artifacts and diagnostics
         if: always()
         shell: bash
