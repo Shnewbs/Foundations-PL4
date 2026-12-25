@@ -49,7 +49,7 @@ public final class PLPortTestMod {
             var logger = org.apache.logging.log4j.LogManager.getLogger("FoundationsPL4");
             var level = source.getLevel();
             Collection<net.minecraft.gametest.framework.TestFunction> tests = GameTestRegistry.getAllTestFunctions();
-            if (tests.size() != 199) throw new IllegalStateException("Expected 199 native fixtures, found " + tests.size());
+            if (tests.size() != 201) throw new IllegalStateException("Expected 201 native fixtures, found " + tests.size());
             GameTestRegistry.forgetFailedTests();
             GameTestRunner.clearMarkers(level);
             Collection<GameTestInfo> running = GameTestRunner.runTests(tests, new BlockPos(0, 80, 3),
@@ -61,8 +61,8 @@ public final class PLPortTestMod {
                 public void testFailed(GameTestInfo info) { logger.error("PL4 NATIVE TEST FAIL {}", info.getTestName(), info.getError()); complete(); }
                 private void complete() {
                     if (!tracker.isDone()) return;
-                    if (tracker.getTotalCount() == 199 && !tracker.hasFailedRequired() && !tracker.hasFailedOptional())
-                        logger.info("PL4 NATIVE SUCCESS: All 199 required tests passed");
+                    if (tracker.getTotalCount() == 201 && !tracker.hasFailedRequired() && !tracker.hasFailedOptional())
+                        logger.info("PL4 NATIVE SUCCESS: All 201 required tests passed");
                     else logger.error("PL4 NATIVE FAILURE: {} of {} tests failed", tracker.getFailedRequiredCount() + tracker.getFailedOptionalCount(), tracker.getTotalCount());
                 }
             });
