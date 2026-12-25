@@ -281,7 +281,7 @@ public final class TransferEngine {
     }
 
     private static IItemHandler itemHandler(MinecraftServer s,NetworkEngine.Ref r){Part.Link l=r.adjacent();return NetworkEngine.loaded(s,l)?net.foundations.pl4.compat.TransferAdapters.items(NetworkEngine.level(s,l),l.pos(),l.side()):null;}
-    private static IFluidHandler fluidHandler(MinecraftServer s,NetworkEngine.Ref r){Part.Link l=r.adjacent();return NetworkEngine.loaded(s,l)?net.foundations.pl4.compat.TransferAdapters.fluids(NetworkEngine.level(s,l),l.pos(),l.side()):null;}
+    static IFluidHandler fluidHandler(MinecraftServer s,NetworkEngine.Ref r){Part.Link l=r.adjacent();return NetworkEngine.loaded(s,l)?net.foundations.pl4.compat.TransferAdapters.fluids(NetworkEngine.level(s,l),l.pos(),l.side()):null;}
     private static IEnergyStorage energyHandler(MinecraftServer s,NetworkEngine.Ref r){Part.Link l=r.adjacent();return NetworkEngine.loaded(s,l)?net.foundations.pl4.compat.TransferAdapters.energy(NetworkEngine.level(s,l),l.pos(),l.side()):null;}
     private TransferEngine(){}
 }
