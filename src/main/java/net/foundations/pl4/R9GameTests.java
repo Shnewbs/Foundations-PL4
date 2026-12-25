@@ -390,4 +390,24 @@ public final class R9GameTests {
         public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack stack,FluidAction action){int n=Math.min(stack.getAmount(),amount);if(action==FluidAction.EXECUTE)amount-=n;return n==0?net.neoforged.neoforge.fluids.FluidStack.EMPTY:new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,n);}
         int amount(){return amount;}
     }
+    @PortGameTest(template="empty",templateNamespace=FoundationsPL4.ID)
+    public static void sharedContainersCountOnce(GameTestHelper h){
+        var host=display(h,3,Kind.DISPLAY);Part reader=new Part(Kind.INVENTORY_READER,Direction.SOUTH,owner(h));reader.mode="STORAGE";var ref=new NetworkEngine.Ref(host,reader);
+        BlockPos one=new BlockPos(1,1,1);h.setBlock(one,net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState().setValue(net.minecraft.world.level.block.HopperBlock.ENABLED,false));
+        ((net.minecraft.world.Container)h.getLevel().getBlockEntity(h.absolutePos(one))).setItem(0,new ItemStack(Items.DIAMOND,7));
+        String dimension=h.getLevel().dimension().identifier().toString();
+        var links=List.of(new Part.Link(dimension,h.absolutePos(one),Direction.UP,null,null),new Part.Link(dimension,h.absolutePos(one),Direction.NORTH,null,null));
+        double value=DataSampler.sample(h.getLevel().getServer(),ref,links,1).get(0).value();
+        h.assertTrue(value==7,"Two Nodes on one hopper count it once: "+value);
+        BlockPos left=new BlockPos(1,1,4),right=new BlockPos(2,1,4);
+        var chest=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("minecraft:waxed_copper_chest")).defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING,Direction.NORTH);
+        h.getLevel().setBlock(h.absolutePos(left),chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,net.minecraft.world.level.block.state.properties.ChestType.LEFT),2);
+        h.getLevel().setBlock(h.absolutePos(right),chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,net.minecraft.world.level.block.state.properties.ChestType.RIGHT),2);
+        var state=h.getLevel().getBlockState(h.absolutePos(left));h.assertTrue(h.absolutePos(left).relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state)).equals(h.absolutePos(right)),"The halves must be joined");
+        ((net.minecraft.world.Container)h.getLevel().getBlockEntity(h.absolutePos(left))).setItem(0,new ItemStack(Items.DIAMOND,5));
+        links=List.of(new Part.Link(dimension,h.absolutePos(left),Direction.UP,null,null),new Part.Link(dimension,h.absolutePos(right),Direction.UP,null,null));
+        value=DataSampler.sample(h.getLevel().getServer(),ref,links,1).get(0).value();
+        h.assertTrue(value==5,"Nodes on both halves of a copper chest count it once: "+value);
+        h.succeed();
+    }
 }
