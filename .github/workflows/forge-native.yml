@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           bash gradlew --no-daemon --console=plain clean build 2>&1 | tee verification-logs/build.log
-      - name: Exact native 201 Forge36 installed scenarios and production-only startup
+      - name: Exact native 204 Forge36 installed scenarios and production-only startup
         shell: bash
         run: |
           set -euo pipefail
@@ -52,8 +52,8 @@ jobs:
           from pathlib import Path
           import json
           report=json.loads(Path('verification-logs/port-scenarios.json').read_text())
-          assert report['minecraft']=='1.16.5' and report['total']==201 and report['passed']==201 and report['failed']==0, report
-          print('PASS: 201 native Forge36 scenarios')
+          assert report['minecraft']=='1.16.5' and report['total']==204 and report['passed']==204 and report['failed']==0, report
+          print('PASS: 204 native Forge36 scenarios')
           PY
           python3 tools/production_smoke.py 2>&1 | tee verification-logs/production-smoke-step.log
       - name: Retain exact JAR and runtime log digests
