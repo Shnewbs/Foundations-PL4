@@ -10,9 +10,13 @@ def eligible(status,event,ref,sha,head):
         raise ValueError("Invalid version")
     if re.search(r"(?:^|[._-])(dev|nightly|snapshot)(?:$|[._-])",version,re.I):
         raise ValueError("Development source")
-    if not re.search(r"(?:^|[._-])rc(?:[._-]?\d+)?(?:$|[._-])",version,re.I):
-        raise ValueError("Only RC beta is publishable")
-    if status.get("release_channel")!="beta" or status.get("rc_publication_cleared") is not True:
+    if re.fullmatch(r"\d+\.\d+b\.\d+",version):
+        # Ordinary beta, approved by the owner for this exact source. Not an RC clearance.
+        if status.get("release_channel")!="beta" or status.get("beta_publication_approved") is not True:
+            raise ValueError("Exact-source beta approval absent")
+    elif not re.search(r"(?:^|[._-])rc(?:[._-]?\d+)?(?:$|[._-])",version,re.I):
+        raise ValueError("Only betas and RC betas are publishable")
+    elif status.get("release_channel")!="beta" or status.get("rc_publication_cleared") is not True:
         raise ValueError("Exact-source RC clearance absent")
     if event!="push" or ref!="refs/tags/mc26.3-v"+version:
         raise ValueError("Wrong exact target/version tag or event")

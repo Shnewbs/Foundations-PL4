@@ -1,4 +1,4 @@
-name: Guarded exact-target 26.3 RC release
+name: Guarded exact-target 26.3 release
 on:
   push:
     branches: ['mc/26.3']
@@ -23,8 +23,10 @@ jobs:
   release:
     needs: policy-audit
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mc26.3-v')
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
     permissions:
       contents: write
     steps:
@@ -36,7 +38,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: gradle
-      - name: Require explicitly cleared exact-source RC tag
+      - name: Require an eligible exact-source tag
         shell: pwsh
         run: python tools/release_263_policy.py preflight
       - name: Run offline regressions
@@ -45,7 +47,7 @@ jobs:
       - name: Run actual 26.3 native GameTests and count verification
         shell: pwsh
         run: |
-          .\gradlew.bat --no-daemon --console=plain clean build runGameTestServer 2>&1 | Tee-Object -FilePath native-26.3.log
+          bash gradlew --no-daemon --console=plain clean build runGameTestServer 2>&1 | Tee-Object -FilePath native-26.3.log
           if ($LASTEXITCODE -ne 0) { throw "Native build/GameTests failed" }
           python tools/verify_native_port_run.py native-26.3.log
           if ($LASTEXITCODE -ne 0) { throw "Native count/evidence mismatch" }
@@ -61,14 +63,15 @@ jobs:
           $tag = "mc26.3-v$v"
           $remote = git ls-remote --tags origin "refs/tags/$tag"
           if ($LASTEXITCODE -ne 0 -or -not $remote) { throw "Remote tag missing or unreachable" }
-          git fetch origin "refs/tags/$($tag):refs/tags/$($tag)"
+          git fetch --force origin "refs/tags/$($tag):refs/tags/$($tag)"
           if ($LASTEXITCODE -ne 0) { throw "Tag fetch failed" }
           $tagSha = git rev-parse "$($tag)^{commit}"
           if ($LASTEXITCODE -ne 0 -or $tagSha -ne $env:GITHUB_SHA) { throw "Tag/source mismatch" }
           $response = (gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" 2>&1 | Out-String)
           if ($LASTEXITCODE -eq 0) { throw "Existing release; never overwrite" }
           if ($response -notmatch 'HTTP 404') { throw "Release absence not proven" }
-      - name: Publish only NEW exact-source RC beta GitHub release
+          exit 0 # The expected 404 above leaves a failing native exit code.
+      - name: Publish only NEW exact-source GitHub prerelease
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

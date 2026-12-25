@@ -1,4 +1,4 @@
-# Foundations PL4 - Minecraft 26.3 - 0.2a.1
+# Foundations PL4 - Minecraft 26.3 - 0.2b.2
 
 Standalone NeoForge alpha port. Java 25. Further API testing is still required.
 
@@ -15,5 +15,5 @@ A successful compile is not installed-mod or real-client acceptance.
 
 Use only the JAR for this exact Minecraft version. Both client and server must
 use protocol 5 builds. Back up worlds before upgrading. No Sonar Core or
-MCMultiPart runtime dependency is required. See [release notes](docs/releases/0.2a.1.md)
+MCMultiPart runtime dependency is required. See [release notes](docs/releases/0.2b.2.md)
 and [field guide](docs/FIELD_GUIDE.md).
